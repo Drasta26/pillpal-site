@@ -57,11 +57,38 @@ export function supplyLeft(state, m) {
   const days = perDay > 0 ? Math.floor(remaining / perDay) : null;
   return { remaining, days, low: days !== null && days <= 7 };
 }
+// ---------- "Order by" date that knows weekends and bank holidays ----------
+// NHS advice: request a repeat prescription up to 5 working days before you need it.
+// Source: https://www.nhs.uk/nhs-services/prescriptions-and-pharmacies/order-a-repeat-prescription/
+// England and Wales bank holidays (GP surgeries and many pharmacies close). Update yearly.
+export const BANK_HOLIDAYS = new Set([
+  "2026-01-01", "2026-04-03", "2026-04-06", "2026-05-04", "2026-05-25", "2026-08-31", "2026-12-25", "2026-12-28",
+  "2027-01-01", "2027-03-26", "2027-03-29", "2027-05-03", "2027-05-31", "2027-08-30", "2027-12-27", "2027-12-28",
+  "2028-01-03", "2028-04-14", "2028-04-17", "2028-05-01", "2028-05-29", "2028-08-28", "2028-12-25", "2028-12-26",
+]);
+export const ORDER_WORKING_DAYS = 5;
+export function isWorkingDay(key) {
+  const wd = new Date(key + "T12:00:00Z").getUTCDay();
+  return wd !== 0 && wd !== 6 && !BANK_HOLIDAYS.has(key);
+}
+export function orderPlan(state, m, today = dayKey()) {
+  const left = supplyLeft(state, m);
+  if (!left || left.days === null) return null;
+  const runOut = shiftDay(today, left.days);
+  let orderBy = runOut, n = 0, holiday = false;
+  while (n < ORDER_WORKING_DAYS) {
+    orderBy = shiftDay(orderBy, -1);
+    if (BANK_HOLIDAYS.has(orderBy)) holiday = true;
+    if (isWorkingDay(orderBy)) n++;
+  }
+  const late = orderBy < today;
+  return { runOut, orderBy: late ? today : orderBy, holiday, late, soon: orderBy <= shiftDay(today, 2) };
+}
 export function lowSupply(state, today = dayKey()) {
   return active(state, today)
     .filter((m) => m.start <= today)
-    .map((m) => ({ medicine: m, ...supplyLeft(state, m) }))
-    .filter((x) => x.low)
+    .map((m) => ({ medicine: m, ...supplyLeft(state, m), plan: orderPlan(state, m, today) }))
+    .filter((x) => x.low || x.plan?.soon)
     .sort((a, b) => a.days - b.days);
 }
 

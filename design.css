@@ -152,3 +152,15 @@ body.large .about-small p{font-size:16px!important}
 .quiet-heading .my-reason{display:inline-flex!important;align-items:center;gap:8px;margin:10px 0 0!important;padding:6px 14px!important;min-height:40px;background:var(--pp-surface)!important;border:1px solid var(--pp-border)!important;border-radius:999px!important;font-size:15px!important;font-style:normal!important;font-weight:600!important;color:var(--pp-ink)!important;text-align:left!important;justify-content:flex-start!important;width:auto!important;max-width:100%}
 .quiet-heading .my-reason span{color:#d9534f}
 .dose-recorded{background:var(--pp-soft)!important;border:0!important;color:var(--pp-brand)!important}
+
+/* ---------- Running-low card ---------- */
+.supply-alert{background:var(--pp-surface);border:1px solid #f2c9a5;border-radius:var(--pp-r);padding:16px 20px;box-shadow:0 0 0 3px var(--pp-due-bg)}
+.supply-alert .fact-eyebrow{color:var(--pp-due)!important}
+.supply-head{font-size:18px!important;font-weight:700;color:var(--pp-ink)!important;margin:0 0 4px!important}
+.supply-by{font-size:15px!important;color:var(--pp-text)!important;margin:0 0 12px!important;line-height:1.5}
+.supply-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.supply-actions .primary,.supply-actions .secondary{min-height:48px;border-radius:12px;font-size:15px;text-decoration:none;text-align:center}
+.supply-actions .secondary{border:1.5px solid #c4d3e6;background:#fff;color:var(--pp-ink)}
+@media(max-width:350px){.supply-actions{grid-template-columns:1fr}}
+.supply-note.low{color:var(--pp-due)!important;font-weight:600}
+.med-tools{flex-wrap:wrap}
