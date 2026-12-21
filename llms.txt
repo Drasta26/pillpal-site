@@ -1,0 +1,11 @@
+# PillPal
+
+> PillPal is a free web app that helps people remember their medicines and keep their own record. It is kind, private and simple, made for people who are not confident with technology.
+
+- Website: https://pillpal.bimuti.com/
+- Cost: free, no sign-up, no adverts.
+- Privacy: no account. Medicines and history stay on the person's device. Nothing is sent to a server.
+- What it does: a daily tick list for medicines taken one to four times a day or once a week; shows the time each tick was made ("did I take it?"); reminders through the phone's calendar; a supply countdown and order reminders; a personal reason; a one-tap message to a chosen "pal" that never names a medicine; check-in stars that never reset; one practical idea a week; a record to show a doctor or pharmacist.
+- Made for people in the UK (UK English, UK time, NHS signposting: pharmacist, 111, 999). Works in any web browser and can be added to the home screen.
+- PillPal is a reminder and record tool. It is not a medical device and does not give medical advice. For advice about a medicine, ask a pharmacist or prescriber.
+- Contact: drasta@bimuti.com (subject: PillPal)

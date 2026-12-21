@@ -1,0 +1,327 @@
+/* Steady mobile-only / Quiet edition, 21 October 2026. */
+:root{--blue:#075ed3;--light-blue:#e8f1ff;--cream:#fff8ed;color-scheme:light}
+html,body{background:var(--cream);color:var(--blue);margin:0}body{font-family:var(--font-ui);line-height:1.45}*{box-sizing:border-box}button,input,select,textarea{font:inherit}button{touch-action:manipulation}button,a,summary{-webkit-tap-highlight-color:transparent}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:3px}svg{flex-shrink:0}
+.app{display:block!important;width:100%;max-width:430px!important;margin:0 auto!important;min-height:100dvh;background:var(--cream)}.topbar,.home-view .topbar{width:100%;height:52px;min-height:52px;max-width:430px;padding:8px 24px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;position:relative;inset:auto;border:0;background:var(--cream)}.brand{font-size:25px;letter-spacing:-1.1px;gap:5px}.brand-mark{width:22px;height:22px}.header-actions{margin:0}.icon-button{width:44px;height:44px;min-width:44px;border:0;background:transparent}.icon-button svg{width:20px;height:20px}#discreet{display:none}
+.topbar nav{position:fixed!important;inset:auto auto 0 50%!important;transform:translateX(-50%);width:100%;max-width:430px;height:calc(66px + env(safe-area-inset-bottom));padding:5px 12px calc(5px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:var(--cream);border:0;border-top:1px solid var(--light-blue);border-radius:0;box-shadow:none;z-index:30}.topbar nav .nav{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:52px;padding:4px 8px;border:0;border-radius:16px;background:transparent;color:var(--blue);font-size:12px;font-weight:500}.topbar nav .nav svg{display:block;width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.6}.topbar nav .nav.active{background:var(--light-blue);font-weight:700}.topbar nav .nav span{font-size:12px}.workspace{width:auto;max-width:none;margin:0!important;padding:0 24px calc(82px + env(safe-area-inset-bottom))!important}.demo-bar{display:flex;align-items:center;justify-content:space-between;min-height:22px;padding:0!important;margin:0;font-size:10px;line-height:1.3;border:0}.demo-bar b{display:none}.demo-bar button{font-size:10px;min-height:22px;padding:0;border:0;background:transparent}.demo-bar span{max-width:none}main,#main,.home-view #main{padding:18px 0 12px;min-height:0!important}.home-view #main{padding-top:13px}footer{font-size:11px;padding:20px 0;line-height:1.5;display:flex;flex-wrap:wrap;gap:8px}.home-view footer{display:none}
+.quiet-heading{margin:0 0 20px}.quiet-heading>p{font-size:12px;margin:0 0 4px}.quiet-heading>div{display:flex;align-items:center;justify-content:space-between}.quiet-heading h1{font-size:33px;line-height:1.08;letter-spacing:-1.4px;font-weight:650;margin:0}.quiet-heading>span{font-size:14px;display:block;margin-top:7px}.quiet-add{border:0;background:var(--light-blue);color:var(--blue);border-radius:50%;height:44px;width:44px;font-size:28px;font-weight:400;line-height:1;display:grid;place-items:center}.quiet-routine{background:transparent;border:0;border-radius:0;padding:0;margin:0}.quiet-routine-top{display:flex;align-items:center;justify-content:space-between;height:35px;margin:0 0 2px}.quiet-routine-top h2{font-size:18px;letter-spacing:-.4px;font-weight:700;margin:0}.quiet-routine-top h2 small{font-size:11px;font-weight:400;letter-spacing:0}.quiet-options{background:transparent;border:0;color:var(--blue);min-height:44px;min-width:60px;padding:8px 0 8px 8px;font-size:12px;text-decoration:underline;text-underline-offset:4px}
+.dose-line,.home-view .dose-line{display:flex;align-items:center;gap:12px;min-height:62px;margin:0;padding:5px 0;border:0;border-bottom:1px solid var(--light-blue);background:transparent!important}.medicine-detail{flex:1;min-width:0;min-height:48px;background:transparent;border:0;border-radius:0;text-align:left;padding:4px 0;color:var(--blue)}.medicine-copy h3,.home-view .medicine-copy h3{font-size:17px;line-height:1.25;letter-spacing:-.35px;font-weight:600;margin:0 0 4px;overflow-wrap:anywhere}.medicine-copy p,.home-view .medicine-copy p{font-size:13px;line-height:1.25;margin:0;overflow-wrap:anywhere;color:var(--blue)}.take-dose,.taken-chip,.home-view .take-dose,.home-view .taken-chip{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:0 0 52px;width:52px;min-width:52px;height:50px;min-height:50px;padding:3px 0;border:0;border-radius:12px;gap:4px;background:transparent;color:var(--blue)}.take-dose:hover{background:var(--light-blue)}.take-dose span,.taken-chip span{font-size:10px;line-height:1.1;font-weight:500;white-space:nowrap}.quiet-circle{display:block;flex-shrink:0;width:24px;height:24px;border:1.5px solid var(--blue);border-radius:50%}.taken-chip svg{width:24px;height:24px;border-radius:50%;background:var(--blue);stroke:var(--cream);padding:3px;fill:none;stroke-width:2.2}.recorded .medicine-detail{color:var(--blue)}
+.quiet-actions{margin-top:18px}.primary,.quiet-actions>.primary{display:flex;align-items:center;justify-content:center;min-height:52px;border:0;border-radius:16px;background:var(--blue);color:var(--cream);padding:13px 17px;font-size:16px;font-weight:600}.primary:hover{color:var(--cream);background:var(--blue)}.quiet-check{width:100%;display:block;background:transparent;color:var(--blue);border:0;min-height:42px;padding:10px 0 6px;font-size:13px;text-decoration:underline;text-underline-offset:4px}.quiet-finished{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:12px;border-radius:14px;background:var(--light-blue);font-size:14px}.quiet-finished button{background:transparent;color:var(--blue);border:0;font-size:12px;text-decoration:underline;min-height:44px}.quiet-status{display:flex;align-items:center;justify-content:space-between;gap:5px;min-height:30px;margin:1px 0 11px;font-size:10px}.quiet-status button{font-size:10px;background:transparent;border:0;min-height:30px;padding:4px 0 4px 6px;color:var(--blue);text-align:right}.quiet-order{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:56px;border:0;border-radius:14px;background:var(--light-blue);color:var(--blue);padding:11px 14px;text-align:left}.quiet-order strong{font-size:13px;display:block;font-weight:650;line-height:1.3}.quiet-order small{font-size:12px;display:block;margin-top:3px}.quiet-order-date{font-size:14px;white-space:nowrap;font-weight:600}.quiet-progress{display:block;width:100%;border:0;background:transparent;color:var(--blue);padding:17px 0 0;text-align:left}.quiet-progress-label{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.quiet-progress strong{font-size:13px;font-weight:500}.quiet-progress small{font-size:11px;white-space:nowrap}.quiet-trail{display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding:0 2px}.trail-step{height:22px;width:22px;display:grid;place-items:center;border-radius:50%;background:var(--light-blue)}.trail-step svg{width:15px;height:15px;fill:none;stroke:var(--blue);stroke-width:2}.trail-step i{height:4px;width:4px;border-radius:50%;background:var(--blue)}.trail-star{background:transparent}.trail-star svg{width:23px;height:23px}.trail-star.complete svg{fill:var(--blue)}.routine-anchor,.home-view .routine-anchor{min-height:44px;font-size:12px;margin:0 0 4px;padding:5px 0;border-color:var(--light-blue)}.other-routine{margin:15px 0}.other-routine summary{min-height:44px;font-size:14px;padding:10px 0}.reminder-hint{font-size:11px;margin:0 0 10px}.empty-copy{font-size:16px;line-height:1.6;margin:20px 0}
+.page-heading{display:flex;align-items:flex-start;gap:12px;margin:0 0 24px}.page-heading h1{font-size:29px;line-height:1.1;letter-spacing:-1.1px;margin-bottom:9px}.page-heading p{font-size:14px;line-height:1.5}.page-heading .primary{min-width:44px;padding:8px;min-height:44px;border-radius:50%;font-size:24px}.add-label{display:none}.columns,.stat-grid,.form-grid{display:block}.card{border:0;border-radius:0;background:transparent;box-shadow:none;padding:18px 0}.flow.card{padding:0}.flow,.progress-layout{max-width:none}.flow p,.flow li{font-size:15px;line-height:1.6}.flow h2{font-size:21px;margin-top:26px}.list{gap:0}.medicine-row{display:block;border-bottom:1px solid var(--light-blue);padding:20px 0}.medicine-row .dose-icon{display:none}.medicine-row .flex{gap:8px;flex-wrap:wrap}.medicine-row h3{font-size:20px}.medicine-row p{font-size:14px}.medicine-row>.flex:last-child{margin-top:14px}.secondary{min-height:44px;padding:10px 14px;border:1px solid var(--blue);border-radius:12px;font-size:14px;color:var(--blue);background:var(--cream)}.text-button{min-height:44px}.support-card{background:var(--light-blue);color:var(--blue);border-radius:20px;padding:24px!important}.support-card h2,.support-card p{color:var(--blue)}.support-emblem{display:none}.support-card .primary{background:var(--blue);color:var(--cream);width:100%}.support-card h2{font-size:24px}.steps-card{border:0;border-radius:0;padding:5px 0 20px!important}.steps-card .steps-period{font-size:12px}.pass-it-on{border-top:1px solid var(--light-blue);padding-top:24px!important}.progress-records{padding-top:16px!important}.progress-records h2,.pass-it-on h2{font-size:22px}.progress-layout{gap:14px}.table-wrap{max-width:100%;overflow:auto}.chat-heading h1{font-size:29px}.chat-heading .assistant-face{width:42px;height:42px}.chat-prompts{grid-template-columns:1fr;gap:9px}.chat-prompts button{min-height:48px;border:1px solid var(--light-blue);border-radius:12px;background:var(--light-blue);font-size:15px;text-align:left;padding:12px 15px}.bubble{font-size:16px;line-height:1.55;padding:16px;border-radius:17px}.chat-compose{position:static;display:flex;gap:8px;padding:12px 0 0}.chat-compose input{width:0;flex:1;min-width:0;font-size:16px}.chat-compose .primary{min-height:48px;font-size:14px}.chat-disclosure{font-size:12px;line-height:1.6}.chat-thread{max-height:none}.schedule-help summary{min-height:44px}.switch-row{gap:16px}.switch-row p{font-size:13px}input[type=checkbox]{accent-color:var(--blue);min-width:22px;min-height:22px}
+dialog{width:calc(100% - 24px);max-width:414px;max-height:90dvh;margin:auto auto 12px;padding:23px;border:0;border-radius:24px;background:var(--cream);color:var(--blue);overflow:auto;box-shadow:none}dialog::backdrop{background:var(--light-blue)}.modal-head{gap:10px;align-items:flex-start}.modal-head h2{font-size:25px;line-height:1.15;letter-spacing:-.65px}.modal-head .close{min-width:44px;min-height:44px;border-radius:50%;background:var(--light-blue)}dialog p{font-size:15px;line-height:1.6}.modal-actions{display:flex;gap:10px;flex-wrap:wrap}.modal-actions button{flex:1}.support-choices{gap:10px}.cue-choice{font-size:15px;min-height:52px}.field{font-size:14px}input:not([type=checkbox]),select,textarea{font-size:16px;border:1px solid var(--blue);border-radius:12px;background:var(--cream);color:var(--blue);min-height:48px}.form-grid{display:block}.form-grid .field{width:100%}.review-check{font-size:14px}.order-item{padding:16px 0;border-bottom:1px solid var(--light-blue)}.order-item .flex{flex-wrap:wrap;gap:8px}.reminder-option{padding:0;border:0}.help-links a{min-height:44px}#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(78px + env(safe-area-inset-bottom));width:calc(100% - 36px);max-width:394px;padding:13px 16px;font-size:14px;line-height:1.4;background:var(--cream);border:1px solid var(--blue);border-radius:14px;color:var(--blue);z-index:60}
+body.large .medicine-copy h3{font-size:21px!important}body.large .medicine-copy p{font-size:17px!important}body.large .dose-line{min-height:82px!important}body.large .quiet-heading h1{font-size:36px}body.large .quiet-status,body.large .quiet-status button{font-size:13px}body.large .quiet-check{font-size:17px}body.large .quiet-order strong,body.large .quiet-order small,body.large .quiet-progress strong,body.large .quiet-progress small{font-size:15px}body.large .quiet-status{flex-wrap:wrap}body.large .quiet-progress-label{display:block}body.large .quiet-progress small{display:block;margin-top:4px}
+@media(max-width:350px){.workspace{padding-left:20px!important;padding-right:20px!important}.topbar,.home-view .topbar{padding-left:20px;padding-right:20px}.quiet-heading h1{font-size:30px}.medicine-copy h3,.home-view .medicine-copy h3{font-size:16px}.quiet-progress strong{font-size:12px}.quiet-progress small{font-size:10px}.quiet-status{font-size:9px}.quiet-status button{font-size:9px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* Pass 5: keep supporting text readable on the smallest phone layout. */
+.quiet-status,.quiet-status button{font-size:12px}.quiet-progress small{font-size:12px}.quiet-progress strong{font-size:14px}.take-dose span,.taken-chip span{font-size:11px}.quiet-status{flex-wrap:wrap}.quiet-progress-label{flex-wrap:wrap}.quiet-status button{min-height:36px}
+@media(max-width:350px){.quiet-status,.quiet-status button{font-size:11px}.quiet-progress strong{font-size:13px}.quiet-progress small{font-size:11px}}
+/* 22 October: premium editorial hierarchy; the palette remains three colours. */
+body{font-family:var(--font-ui)}.brand{letter-spacing:-1.2px}.quiet-heading h1,.page-heading h1,.modal-head h2{font-family:var(--font-ui);font-weight:400;letter-spacing:-1.2px}.quiet-heading h1{font-size:38px;line-height:1.12}.quiet-heading{margin-bottom:16px}.quiet-heading>p{letter-spacing:.06em;font-size:11px}.quiet-heading>span{font-size:14px}.medicine-copy h3,.home-view .medicine-copy h3{font-weight:600}.quiet-actions>.primary{border-radius:28px;font-weight:650;min-height:54px}.quiet-order{border-radius:0;background:transparent;padding:10px 0;border-top:1px solid var(--light-blue);border-bottom:1px solid var(--light-blue)}.quiet-trail{position:relative}.quiet-trail:before{content:"";position:absolute;left:10px;right:10px;top:50%;height:1px;background:var(--light-blue)}.trail-step{position:relative;width:24px;height:24px}.trail-step.complete{background:var(--blue)}.trail-step.complete svg{stroke:var(--cream)}.trail-star{background:var(--cream)}.trail-star.complete svg{fill:var(--blue);stroke:var(--cream)}.for-you-link{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;border:0;color:var(--blue);background:transparent;font-size:14px;margin-top:8px}.for-you-link>span{font-size:24px;line-height:1}.for-you-link small{font-size:12px}.me-time-invite{display:flex;align-items:center;gap:16px;background:var(--light-blue);color:var(--blue);border:0;border-radius:24px;text-align:left;width:100%;padding:24px 18px;margin:0 0 20px}.me-time-invite strong{display:block;font-family:var(--font-ui);font-size:23px;font-weight:400}.me-time-invite small{display:block;margin-top:7px;font-size:13px}.moment-symbol{font-size:44px}.moment-intro,.moment-complete{text-align:center}.moment-intro p,.moment-complete p{font-size:16px;line-height:1.65}.quiet-orbit{width:190px;height:190px;max-width:70vw;max-height:70vw;border:1px solid var(--blue);border-radius:50%;display:grid;place-items:center;margin:30px auto;background:var(--light-blue);position:relative}.quiet-orbit:before{content:"";position:absolute;inset:12px;border:1px solid var(--blue);border-radius:50%}.quiet-orbit span{font-family:var(--font-ui);font-style:italic;font-size:32px;line-height:1.2}.quiet-orbit.is-running:before{animation:quiet-drift 12s ease-in-out infinite}.moment-timer{font-size:13px!important;font-variant-numeric:tabular-nums}.moment-more{margin-top:20px;border-top:1px solid var(--light-blue)}.moment-more summary{padding:14px 0;min-height:48px;font-size:14px}.moment-choices{display:grid;gap:8px}.moment-choices button{min-height:48px;border:0;border-radius:12px;background:var(--light-blue);color:var(--blue);padding:12px;text-align:left}.moment-more a{display:block;font-size:13px;padding:12px 0}.support-card{background:transparent;border-top:1px solid var(--light-blue);border-radius:0;padding:20px 0!important}.support-card h2,.pass-it-on h2,.progress-records h2{font-family:var(--font-ui);font-weight:400}.support-card .primary{background:var(--light-blue);color:var(--blue)}.quiet-check{font-size:14px}body.large .for-you-link,body.large .for-you-link small{font-size:16px}@keyframes quiet-drift{50%{transform:scale(.90)}}@media(prefers-reduced-motion:reduce){.quiet-orbit.is-running:before{animation:none}}@media(max-width:350px){.quiet-heading h1{font-size:34px}.workspace{padding-left:20px!important;padding-right:20px!important}}
+/* Pass 3: clearer rewards, without extra panels or performance pressure. */
+.quiet-progress{padding-top:14px}.quiet-progress strong{font-weight:600}.trail-star{width:28px;height:28px}.steps-explainer{font-size:15px!important}.steps-period{line-height:1.6}.week-circle.earned{background:var(--blue);color:var(--cream)}.week-circle.earned svg{stroke:var(--cream);fill:none}.primary{font-family:var(--font-ui)}
+/* Pass 4: touch, focus and readable large-text states. */
+.demo-bar button{min-width:44px;min-height:28px}.moment-intro .text-button,.moment-complete .text-button{min-height:48px}.moment-more summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}body.large .moment-intro p,body.large .moment-complete p,body.large .moment-choices button{font-size:19px}body.large .modal-head h2{font-size:30px}.for-you-link:focus-visible{border-radius:16px}.quiet-order:focus-visible{outline-offset:2px}
+/* Pass 5: move wellbeing into the existing subtitle space, removing a home row. */
+.quiet-heading .for-you-link{justify-content:flex-start;width:auto;min-height:36px;margin:3px 0 0;padding:0;gap:7px;font-size:14px}.quiet-heading .for-you-link>span{font-size:22px}.quiet-heading .for-you-link small{font-size:12px}.quiet-heading{margin-bottom:12px}
+/* Task screens: 22 October workflow review. No information is clipped to fit. */
+[hidden]{display:none!important}.workspace{padding-bottom:calc(74px + env(safe-area-inset-bottom))!important}.workspace footer{display:none}.screen-page{display:flow-root}.screen-page:focus{outline:none}.screen-controls{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 0 0;min-height:44px;color:var(--blue);font-size:13px}.screen-controls button{min-height:44px;min-width:76px;border:0;background:var(--light-blue);color:var(--blue);border-radius:24px;font-size:14px}.screen-controls button:disabled{visibility:hidden}.screen-page>.page-heading{margin-bottom:16px}.screen-page>.card{padding:12px 0}.screen-page>h2{font-size:20px;margin:12px 0 8px}.screen-page>p{font-size:14px;line-height:1.5;margin:10px 0}.screen-page>.switch-row{padding:12px 0}.screen-page>.switch-row p{margin:5px 0 0;font-size:12px}.task-menu{display:grid;gap:8px}.task-menu>button,.screen-page>button:not([class]){display:block;width:100%;text-align:left;padding:12px 16px;min-height:48px;border:0;border-radius:14px;color:var(--blue);background:var(--light-blue);margin:7px 0;font-size:15px}.task-menu small{display:block;font-size:12px;margin-top:3px}.edit-home{min-height:36px;font-size:13px;padding:3px 0;text-decoration:underline;text-underline-offset:3px}.quiet-actions{margin-top:10px}.screen-page>.secondary.wide{margin-top:10px}.screen-page .notice{font-size:13px;padding:12px}.screen-page .field{margin:10px 0;font-size:14px}.screen-page .field small{font-size:12px}.screen-page textarea{height:90px;min-height:80px;resize:vertical}dialog{margin:12px auto;width:calc(100% - 20px);max-height:calc(100dvh - 24px);padding:20px}.modal-head{margin-bottom:10px}.modal-head h2{font-size:25px}.screen-page .quiet-orbit{width:140px;height:140px;margin:18px auto}.screen-page .moment-intro p,.screen-page .moment-complete p{font-size:15px}.screen-page .chat-prompts{gap:5px}.screen-page .medicine-row{padding:12px 0}.screen-page .medicine-row h3{font-size:19px}.screen-page .medicine-row p{margin:6px 0}.screen-page .assist-note{font-size:12px;line-height:1.5}.screen-page .label-preview{max-height:120px;object-fit:contain}.screen-page .voice-intro>svg{height:48px}.screen-page .photo-pick{min-height:100px}.screen-page pre{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;font-size:12px}.screen-page .support-card p{font-size:14px}.screen-page .quiet-progress{padding-top:14px}
+@media(max-height:760px){main,#main,.home-view #main{padding-top:8px}.quiet-heading h1{font-size:32px}.quiet-heading{margin-bottom:6px}.quiet-heading>p{font-size:11px}.quiet-routine-top{height:30px}.dose-line,.home-view .dose-line{min-height:58px}.quiet-status{margin-bottom:5px}.quiet-actions>.primary{min-height:48px}.quiet-trail{margin-top:7px}.page-heading h1{font-size:27px}.quiet-progress-label{font-size:12px}}
+.quiet-add{width:auto;min-width:76px;padding:0 13px;border-radius:24px;font-size:15px;font-weight:600}.screen-page>.chat-disclosure{font-size:12px;margin:8px 0}.screen-page>.bubble{padding:12px 14px;font-size:15px;margin:8px 0}.screen-page>.chat-compose{padding-top:8px}.screen-page>.chat-heading{margin-bottom:8px}.screen-page>.chat-heading h1{font-size:29px}
+.screen-page .entry-choices{display:grid;gap:10px;margin:12px 0}.screen-page .entry-choices button{min-height:72px;padding:14px;border-radius:16px}.screen-page .entry-choices svg{width:28px;height:28px}.screen-page .entry-choices strong{font-size:16px}.screen-page .entry-choices small{font-size:12px}
+.take-dose .row-edit{font-size:14px;text-decoration:underline;text-underline-offset:4px}.screen-page>.chat-actions{display:flex;flex-wrap:wrap;gap:6px}.screen-page>.chat-actions button{min-height:44px;padding:8px 12px}
+/* 23 October: date-led hierarchy, spacious rewards and a three-colour finish. */
+html,body{background:var(--light-blue)}
+.app{background:radial-gradient(ellipse at 100% 0%,var(--light-blue) 0%,transparent 58%),var(--cream)}
+.topbar,.home-view .topbar{background:transparent}
+.quiet-heading>p{font-size:30px;font-weight:650;line-height:1.15;letter-spacing:-1.1px;margin:0 0 8px}
+.quiet-heading h1,body.large .quiet-heading h1{font-family:var(--font-ui);font-size:21px;font-weight:500;letter-spacing:-.4px}
+.quiet-heading>div{min-height:44px}.quiet-heading{margin-bottom:14px}
+.quiet-routine{background:var(--light-blue);border-radius:24px;padding:14px 16px}
+.quiet-routine .dose-line{border-bottom-color:var(--cream)}
+.quiet-progress,.screen-page .quiet-progress{padding:18px 16px;background:var(--light-blue);border-radius:22px;margin-top:12px}
+.quiet-progress strong{font-size:16px}.quiet-progress small{font-size:12px}
+.quiet-progress-label{display:block}.quiet-progress small{display:block;margin-top:3px}
+.quiet-trail{margin-top:15px;padding:0;gap:3px}.quiet-trail:before{background:var(--blue)}
+.trail-step{width:34px;height:34px;background:var(--cream)}.trail-step svg{width:22px;height:22px}.trail-star{width:36px;height:36px}.trail-star svg{width:30px;height:30px}
+.home-view #main>.screen-page:only-child{display:flex;flex-direction:column;min-height:calc(100dvh - 202px)}
+.home-view #main>.screen-page:only-child>.quiet-progress{margin-top:auto}
+.quiet-status{padding-top:8px}.quiet-status+.quiet-progress{margin-top:14px}
+.settings-compact{background:var(--light-blue);border-radius:22px;padding:0 14px}
+.settings-compact .switch-row{padding:10px 0;margin:0;min-height:66px;border-bottom:1px solid var(--cream)}
+.settings-compact .switch-row:last-child{border:0}.settings-compact strong{font-size:15px}.settings-compact p{font-size:12px;margin:3px 0 0;line-height:1.3}
+.settings-links{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.settings-links button{border:0;border-radius:14px;min-height:44px;padding:8px;background:var(--light-blue);color:var(--blue);font-size:13px}.settings-links button:last-child{grid-column:1/-1}
+.about-panel{padding:18px;background:var(--light-blue);border-radius:22px}.about-panel h2{font-size:21px;margin:0 0 12px}.about-panel p{font-size:15px;line-height:1.5;margin:10px 0}.about-panel .wide{width:100%;margin-top:14px}
+@media(max-width:350px){.quiet-heading>p{font-size:27px}.quiet-heading h1{font-size:20px}.quiet-routine{padding:10px 12px}.quiet-progress,.screen-page .quiet-progress{padding:14px 12px}.trail-step{width:30px;height:30px}.trail-star{width:32px;height:32px}.quiet-progress strong{font-size:15px}.settings-compact .switch-row{min-height:62px;padding:8px 0}}
+@media(max-height:680px){.quiet-heading{margin-bottom:8px}.quiet-heading>p{margin-bottom:2px}.quiet-routine{padding:8px 12px}.quiet-progress,.screen-page .quiet-progress{padding:10px 12px}.quiet-trail{margin-top:9px}.quiet-progress-label strong{font-size:14px}.quiet-progress-label small{font-size:11px}.quiet-status{padding-top:2px;min-height:30px;margin-bottom:2px}.quiet-status button{min-height:30px}.home-view #main>.screen-page:only-child{min-height:calc(100dvh - 184px)}}
+/* PillPal: supplied artwork is preserved; only its presentation is framed. */
+.brand .pillpal-mark{display:block;position:relative;width:36px;height:38px;overflow:hidden;border-radius:10px;background:var(--cream)}
+.pillpal-mark img{position:absolute;width:88px;height:88px;max-width:none;left:-25px;top:-19px;mix-blend-mode:multiply}
+.brand .pillpal-name{font-size:25px;font-weight:700;letter-spacing:-1px;color:var(--blue)}
+.brand{gap:7px}.about-compact{padding:14px 16px}.about-compact p{font-size:14px;line-height:1.45;margin:0 0 12px}.about-compact .about-test{font-size:12px}.about-compact .wide{margin-top:4px}.about-compact .text-button{width:100%;font-size:13px}
+/* PillPal colour and spacing refinement. */
+:root{--cream:#fff2e5}
+.app{background:var(--cream)}
+.pillpal-name .pal{color:#88bdf0;-webkit-text-stroke:0;text-shadow:none}
+.home-view #main>.screen-page:only-child{min-height:0}
+.home-view #main>.screen-page:only-child>.quiet-progress{margin-top:14px}
+.brand .pillpal-mark{height:34px}
+.home-view #main>.screen-page:only-child>.quiet-progress{margin-top:8px}
+
+/* Shared PillPal wordmark and daily encouragement. */
+.pillpal-name{font-family:var(--font-ui);font-weight:700;letter-spacing:-.04em;color:var(--blue);white-space:nowrap}
+.pillpal-name .pal{border:0;outline:0;text-decoration:none;-webkit-text-stroke:0;text-shadow:none}
+.topbar nav .nav .pillpal-name,.topbar nav .nav .pal{font-size:inherit}
+.chat-heading .pillpal-name{font-size:inherit}
+.quiet-trail{display:flex;justify-content:space-between;gap:5px}
+.quiet-trail:before{display:none}
+.trail-step{border:1px solid #aac8eb;background:var(--cream);width:34px;height:34px;border-radius:11px}
+.trail-step b,.day-number{font-size:14px;font-weight:650}
+.trail-step.complete{border-color:var(--blue);background:var(--blue)}
+.trail-star{border:0;background:transparent}
+.health-fact{margin:14px 0 0;padding:18px 20px;border:1px solid #d1dded;border-radius:22px;color:var(--blue);background:var(--cream)}
+.health-fact .fact-eyebrow{font-size:10px;letter-spacing:.09em;text-transform:uppercase;margin:0 0 10px;font-weight:700}
+.health-fact h2{font-family:var(--font-ui);font-size:23px;font-weight:400;letter-spacing:-.5px;line-height:1.15;margin:0 0 9px}
+.health-fact .fact-copy{font-size:14px;line-height:1.5;margin:0 0 12px}
+.fact-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:11px}
+.fact-footer a{color:var(--blue);padding:8px 0;text-underline-offset:3px}
+.for-you-link{margin:12px 0 4px;min-height:54px;border-radius:18px;background:var(--light-blue)}
+body.large .health-fact .fact-copy{font-size:18px}
+
+/* Crisp solid branding, compact daily card and rounded navigation. */
+.pillpal-name,.brand .pillpal-name{font-weight:800;letter-spacing:-.045em;text-shadow:none;filter:none;-webkit-text-stroke:0;font-synthesis:none}
+.pillpal-name .pal{font-weight:800;color:#88bdf0}
+.page-heading h1 .pillpal-name{font-family:var(--font-ui)}
+.topbar .header-actions{display:flex;align-items:center;gap:1px}
+.header-about{background:transparent;border:0;color:var(--blue);font-size:12px;padding:0 5px;min-height:44px}
+.trail-step,.steps-card .week-circle{border:2px dotted var(--blue);border-radius:50%;background:var(--cream)}
+.trail-step.complete{border-style:solid;background:var(--blue)}
+.trail-star{border:0;background:transparent}
+.health-fact{padding:12px 15px;margin-top:10px;border-radius:18px}
+.health-fact .fact-eyebrow{font-size:10px;letter-spacing:.025em;margin:0 0 5px;text-transform:none}
+.health-fact .fact-copy{font-size:13px;line-height:1.4;margin:0}
+.health-fact .fact-copy a{color:var(--blue);font-size:10px;white-space:nowrap;text-underline-offset:2px}
+.quiet-heading .for-you-link>span{font-size:21px}
+.topbar nav .nav>svg{width:27px;height:27px;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.topbar nav .nav .nav-fill{fill:#cce2fa;stroke:var(--blue)}
+.topbar nav .nav.active .nav-fill{fill:#88bdf0}
+.topbar nav .nav .nav-logo{display:block;position:relative;overflow:hidden;width:32px;height:29px;flex-shrink:0}
+.nav-logo img{position:absolute;width:78px;height:78px;max-width:none;left:-23px;top:-17px;mix-blend-mode:multiply}
+@media(max-width:350px){.topbar,.home-view .topbar{padding-left:16px;padding-right:16px}.brand{gap:3px}.brand .pillpal-name{font-size:23px}}
+/* Refined wordmark proportions and gentle card spacing. */
+.pillpal-name,.brand .pillpal-name{font-family:var(--font-ui);font-weight:600;letter-spacing:-.025em;font-synthesis:none;text-shadow:none;-webkit-text-stroke:0}
+.pillpal-name .pal{font-weight:600}
+.page-heading h1 .pillpal-name{font-family:var(--font-ui)}
+.quiet-heading .for-you-link{padding:4px 13px;min-height:40px;gap:8px;border-radius:18px;max-width:100%;width:fit-content}
+.health-fact{padding:13px 16px}
+.health-fact .fact-eyebrow{font-size:11px;margin-bottom:6px}
+.health-fact .fact-copy{font-size:14px;line-height:1.43}
+.health-fact .fact-copy a{font-size:11px}
+
+/* Local clock, centred greeting and combined medicine management. */
+.quiet-heading>div{justify-content:center}.quiet-heading h1{text-align:center}
+.quiet-heading .for-you-link{margin-left:auto;margin-right:auto}
+.quiet-routine-top{height:auto;min-height:44px;align-items:center;margin-bottom:6px}
+.planned-time{font-size:11px;margin:3px 0 0;line-height:1.3}
+.trail-star svg,.week-circle.milestone svg{stroke-dasharray:1 3;stroke-linecap:round;fill:none}
+.trail-star.complete svg,.milestone.earned svg{stroke-dasharray:1 3;fill:none;stroke:var(--blue)}
+.topbar nav .nav>svg.nav-capsule{width:31px;height:31px;stroke:none}
+.manage-add h3,.manage-edit h3{font-size:18px;margin:8px 0}
+.manage-add .entry-choices{gap:8px;margin:12px 0}
+.manage-add .entry-choices button{min-height:58px;padding:10px 14px}
+.manage-edit{margin-top:16px;padding-top:14px;border-top:1px solid #aac8eb}
+.manage-edit .subtle{font-size:13px;margin:6px 0 12px}
+.manage-medicine-list{display:grid;gap:8px}
+.manage-medicine{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;width:100%;padding:12px;border:0;border-radius:14px;background:var(--light-blue);color:var(--blue);min-height:60px}
+.manage-medicine strong,.manage-medicine small{display:block}.manage-medicine small{font-size:12px;line-height:1.4;margin-top:4px}.manage-medicine>span:last-child{font-size:12px;white-space:nowrap}
+.row-edit{white-space:nowrap}
+
+/* Requested visual polish: date, clock, subtle gloss, even star and navigation. */
+.quiet-heading>p{text-align:center}
+.quiet-heading>div{gap:12px;align-items:center}
+.greeting-clock{display:flex;flex-direction:column;align-items:flex-start;gap:1px;border-left:1px solid #b6cfee;padding-left:12px;color:var(--blue);font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+.greeting-clock small{font-size:9px;font-weight:400;letter-spacing:.02em}
+html,body{background:#e5efff}
+.app{background:linear-gradient(115deg,#fff9f0 0%,#fff2e5 48%,#ffefdd 100%)}
+.topbar,.home-view .topbar{background:transparent}
+.quiet-routine,.quiet-progress,.screen-page .quiet-progress{background:linear-gradient(125deg,#f3f8ff 0%,#e3efff 50%,#dceaff 100%)}
+.health-fact{background:linear-gradient(120deg,#fffaf3,#fff0e0);border-color:#d6e1ef}
+.trail-star svg.even-star,.week-circle.milestone svg.even-star{fill:var(--blue);stroke:none;stroke-dasharray:none;width:32px;height:32px}
+.topbar nav .nav>svg{width:28px;height:28px;stroke-width:1.65}
+.topbar nav .nav .nav-fill{fill:#b9d9fa;stroke:var(--blue)}
+.topbar nav .nav.active .nav-fill{fill:#88bdf0}
+.topbar nav .nav .nav-glint{stroke:#f4f9ff;stroke-width:1.4;fill:none}
+.topbar nav .nav>svg.nav-capsule{width:30px;height:30px}
+/* Medicine details stay together; compact layout keeps saving in view. */
+dialog:has(.single-page-editor){max-height:calc(100dvh - 24px);overflow-y:auto}
+#modal-body:has(.single-page-editor){padding:20px}
+#modal-body:has(.single-page-editor) .modal-head{margin-bottom:12px}
+#modal-body:has(.single-page-editor) .modal-head h2{font-size:24px}
+.single-page-editor .subtle{font-size:12px;line-height:1.4;margin:0 0 12px}
+.single-page-editor .notice{font-size:12px;padding:10px;margin:0 0 12px}
+.single-page-editor .field{display:block;font-size:12px;margin:0 0 10px}
+.single-page-editor input:not([type=checkbox]),.single-page-editor select{font-size:15px;min-height:44px;height:44px;padding:8px 10px;margin:5px 0 0;border-radius:10px}
+.single-page-editor h3{font-size:15px;margin:4px 0 10px}
+.single-page-editor .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.single-page-editor .modal-actions{display:flex;gap:10px;margin-top:8px}
+.single-page-editor .modal-actions button{min-height:44px;font-size:14px;padding:10px 14px}
+.single-page-editor .review-check{font-size:12px}
+
+/* Final header and home hierarchy refinements. */
+.brand .pillpal-mark{background:transparent;border:0;box-shadow:none;border-radius:0}
+.date-clock{display:inline-block;vertical-align:sub;font-size:13px;font-weight:500;letter-spacing:0;margin-left:6px;line-height:1;font-variant-numeric:tabular-nums}
+.quiet-heading{margin-bottom:26px}
+@media(max-height:760px){.quiet-heading{margin-bottom:22px}}
+.header-actions .settings-gear{width:23px;height:23px;fill:none;stroke:var(--blue);stroke-width:1.55;stroke-linejoin:round;stroke-linecap:round}
+.health-fact{background:#d4e5fb;border-color:#c8dcf6}
+.brand .pillpal-mark{mix-blend-mode:multiply}.brand .pillpal-mark img{mix-blend-mode:normal}
+
+/* Colour review, pass 1: cool neutrals with a single blue family. */
+:root{--blue:#174b90;--light-blue:#e5effd;--cream:#f7f9fd;--action:#075ed3}
+html,body{background:#e8eef7}
+.app{background:linear-gradient(125deg,#ffffff 0%,#f7f9fd 55%,#f0f5fc 100%)}
+.pillpal-name,.brand .pillpal-name{color:#075ed3}
+.quiet-heading>p{display:flex;align-items:baseline;justify-content:center;gap:10px;flex-wrap:nowrap}
+.date-clock{vertical-align:baseline;display:inline-flex;align-items:baseline;margin:0;font-size:14px;line-height:1;font-weight:500;letter-spacing:0}
+.quiet-routine,.quiet-progress,.screen-page .quiet-progress{background:linear-gradient(125deg,#f0f6ff,#e0ecfc);color:var(--blue)}
+.health-fact{background:#bfd7f8;border-color:#b5cef0;color:var(--blue)}
+.for-you-link{background:#e5effd}
+.primary,.quiet-actions>.primary,.primary:hover{background:var(--action);color:#ffffff}
+.brand .pillpal-name .pal{color:#88bdf0}
+.home-view .take-dose:has(.row-edit){width:75px;min-width:75px;flex-basis:75px;min-height:44px;height:44px;background:#ffffff;border:1px solid #7298ca;border-radius:12px;padding:6px 10px}
+.row-edit{font-size:12px;font-weight:600;text-decoration:none}
+.quiet-routine .dose-line{border-bottom-color:#b8cde8}
+/* Colour review, pass 2: clearer surface hierarchy and stronger fact contrast. */
+.quiet-routine{background:linear-gradient(125deg,#ffffff,#f1f6ff);border:1px solid #c4d5eb}
+.quiet-progress,.screen-page .quiet-progress{background:#dfebfc}
+.health-fact{background:#1a5299;border-color:#1a5299;color:#ffffff}
+.health-fact .fact-eyebrow,.health-fact .fact-copy,.health-fact .fact-copy a{color:#ffffff}
+.home-view .take-dose:has(.row-edit){border-color:#5279ad;text-decoration:none;color:var(--blue)}
+.home-view .take-dose:has(.row-edit):hover{background:#e5effd}
+.quiet-heading .for-you-link{border:1px solid #c4d5eb}
+.take-dose .row-edit{font-size:12px;font-weight:600;text-decoration:none}
+/* Compact per-medicine recording: one clear yes/no choice, no duplicate CTA. */
+.dose-answers{display:flex;gap:6px;flex:0 0 auto;align-items:center}
+.dose-answer{display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px 10px;border-radius:11px;font-size:12px;line-height:1.2;font-weight:600;white-space:nowrap;color:var(--blue)}
+.answer-yes{background:var(--action);color:#ffffff;border:1px solid var(--action)}
+.answer-no{background:#ffffff;color:var(--blue);border:1px solid #5279ad}
+.answer-yes:hover{background:#084eac}.answer-no:hover{background:#e5effd}
+.dose-line,.home-view .dose-line{gap:10px;min-height:74px}
+.dose-recorded{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;flex:0 0 auto;min-width:100px;min-height:48px;padding:7px 9px;border:0;border-radius:11px;background:#e5effd;color:var(--blue);font-size:12px;font-weight:600}
+.dose-recorded small{font-size:10px;font-weight:400;text-decoration:underline;text-underline-offset:3px}
+.routine-controls{display:flex;justify-content:flex-end;margin:4px 0 0}
+.routine-settings{display:flex;align-items:center;gap:8px;border:0;background:transparent;color:var(--blue);min-height:44px;padding:8px 2px 8px 10px;font-size:12px;font-weight:500}
+.routine-settings>span{font-size:20px;line-height:1}
+@media(max-width:360px){.dose-line,.home-view .dose-line{flex-wrap:wrap;gap:3px;padding:8px 0}.dose-answers{width:100%;justify-content:flex-end}.dose-answer{min-width:84px}.medicine-detail{flex-basis:100%}}
+/* A compact routine header and equal spacing between the three main panels. */
+.quiet-routine-top{min-height:36px;height:auto;margin:0;gap:8px}
+.quiet-routine-top>div{min-width:0}
+.quiet-routine-top h2{font-size:17px}
+.quiet-routine-top .routine-settings{min-height:44px;padding:7px 0 7px 8px;font-size:11px;gap:5px;white-space:nowrap}
+.quiet-routine>.dose-line,.home-view .quiet-routine>.dose-line{min-height:62px;padding:3px 0}
+.quiet-routine>.dose-line:last-of-type{border-bottom:0}
+.routine-summary{font-size:11px;line-height:1.4;margin:8px 0 0;padding:7px 0 0;border-top:1px solid #c4d5eb;color:var(--blue)}
+.home-view .quiet-routine{margin:0 0 16px;padding:10px 16px 12px}
+.home-view #main>.screen-page>.quiet-progress,.home-view #main>.screen-page:only-child>.quiet-progress{margin:0 0 16px}
+.home-view .health-fact{margin:0;background:var(--action);border-color:var(--action)}
+/* Flexible three-panel balance: spare height is shared, longer lists grow naturally. */
+.home-view #main>.screen-page,.home-view #main>.screen-page:only-child{display:flex;flex-direction:column;gap:20px;min-height:calc(100dvh - 152px)}
+.home-view #main>.screen-page>.quiet-heading{flex:none;margin:0 0 4px}
+.home-view #main>.screen-page>.quiet-routine{display:flex;flex-direction:column;flex:2 0 auto;margin:0;padding:12px 16px 14px}
+.home-view #main>.screen-page>.quiet-routine>.quiet-routine-top,.home-view #main>.screen-page>.quiet-routine>.dose-line{flex-shrink:0}
+.home-view #main>.screen-page>.quiet-routine>.routine-summary{margin-top:auto;padding-top:10px}
+.home-view #main>.screen-page>.quiet-progress,.home-view #main>.screen-page:only-child>.quiet-progress{display:flex;flex-direction:column;justify-content:space-between;flex:1 0 auto;margin:0;padding:20px 16px}
+.home-view #main>.screen-page>.health-fact{display:flex;flex-direction:column;justify-content:center;flex:1 0 auto;margin:0;padding:17px 18px;background:radial-gradient(ellipse at 18% 0%,#e1edff 0%,#d4e4fc 58%,#ccdef8 100%);border:1px solid #bbd1f0;box-shadow:inset 0 1px 0 #ffffffcc,0 0 18px #92baff20;color:var(--blue)}
+.home-view .health-fact .fact-eyebrow,.home-view .health-fact .fact-copy,.home-view .health-fact .fact-copy a{color:var(--blue)}
+.home-view .health-fact .fact-eyebrow{font-size:12px;letter-spacing:.015em;margin-bottom:7px}
+.home-view .health-fact .fact-copy{font-size:16px;line-height:1.5}
+.home-view .health-fact .fact-copy a{font-size:12px}
+.home-view .quiet-progress-label strong{font-size:17px}
+.home-view .quiet-progress-label small{font-size:13px}
+.home-view .medicine-copy h3{font-size:18px}.home-view .medicine-copy p{font-size:14px}
+.home-view .dose-answer{font-size:13px}
+.home-view .quiet-routine>.dose-line{min-height:62px}
+body.large.home-view .health-fact .fact-copy{font-size:20px}
+@media(max-height:700px){.home-view #main>.screen-page,.home-view #main>.screen-page:only-child{gap:16px;min-height:calc(100dvh - 142px)}}
+
+/* Smaller supporting panes; spare space separates medicines from progress.
+   Reference heights: scheduled 217px, streak 164px, facts 137px.
+   Targets are minimums: content and larger text must never be clipped. */
+.home-view #main>.screen-page>.quiet-routine{flex:0 0 auto;min-height:271px}
+.home-view #main>.screen-page>.quiet-progress,.home-view #main>.screen-page:only-child>.quiet-progress{flex:0 0 auto;min-height:98px;margin-top:auto;padding:5px 16px;justify-content:center}
+.home-view #main>.screen-page>.quiet-progress .quiet-trail{margin-top:8px}
+.home-view #main>.screen-page>.health-fact{flex:0 0 auto;min-height:82px;padding:8px 18px;background:radial-gradient(ellipse at 18% 0%,#dceaff 0%,#c7ddfb 58%,#bdd6f7 100%);border-color:#b1cdef}
+.home-view .health-fact .fact-eyebrow{margin-bottom:4px}
+.home-view .health-fact .fact-copy{line-height:1.35}
+
+/* v10: consistent readable type and restrained blue depth, 25 October 2026. */
+:root{--font-ui:Arial,Helvetica,sans-serif;--panel-ink:#163e6a;--streak-surface:#bfe9ff;--facts-surface:#a8dfff}
+body,button,input,select,textarea,pre{font-family:var(--font-ui)}
+h1,h2,h3,h4{font-family:var(--font-ui);font-style:normal}
+.page-heading h1{font-weight:600;letter-spacing:-.025em}
+.pillpal-name,.brand .pillpal-name,.page-heading h1 .pillpal-name{font-family:var(--font-ui);font-weight:600}
+.flow p,.flow li,.about-panel p,.about-compact p,.home-view .medicine-copy p{font-size:1rem;line-height:1.5}
+.single-page-editor .field,.single-page-editor .subtle,.single-page-editor .notice,.single-page-editor .review-check{font-size:.875rem;line-height:1.5}
+.single-page-editor input:not([type=checkbox]),.single-page-editor select{font-size:1rem}
+.home-view .dose-answer,.home-view .dose-recorded,.home-view .routine-settings,.home-view .quiet-routine-top .routine-settings{font-size:.875rem}
+.home-view .quiet-progress-label strong{font-size:1rem;font-weight:600;line-height:1.35}
+.home-view .quiet-progress-label small{font-size:.875rem;line-height:1.35}
+.home-view #main>.screen-page>.quiet-progress,.home-view #main>.screen-page:only-child>.quiet-progress{
+ background:radial-gradient(ellipse at 12% 0%,#effbff 0%,#d7f2ff 22%,transparent 64%),linear-gradient(145deg,#cceeff 0%,#bfe9ff 72%,#afe1fc 100%);
+ color:var(--panel-ink);border:1px solid #bfd9f2;border-radius:20px;
+ box-shadow:inset 0 1px 0 #ffffff,inset 0 -1px 0 #adcce54d,0 5px 14px #2362980d;
+ transition:transform .16s ease,box-shadow .16s ease;
+}
+.home-view #main>.screen-page>.health-fact{
+ background:radial-gradient(ellipse at 12% 0%,#e7f8ff 0%,#c5ecff 22%,transparent 64%),linear-gradient(145deg,#bce8ff 0%,#a8dfff 72%,#97d5f7 100%);
+ color:var(--panel-ink);border:1px solid #abcfee;border-radius:20px;
+ box-shadow:inset 0 1px 0 #ffffff,inset 0 -1px 0 #8bbce04d,0 5px 16px #3486cf14;
+ min-height:70px;padding:8.4px 12.6px;
+}
+.home-view .health-fact .fact-eyebrow,.home-view .health-fact .fact-copy,.home-view .health-fact .fact-copy a{
+ font-family:var(--font-ui);font-size:.7rem;line-height:1.45;color:var(--panel-ink);letter-spacing:.01em;text-transform:none;
+}
+.home-view .health-fact .fact-eyebrow{font-weight:400;margin-bottom:2.8px}
+.home-view .health-fact .fact-copy{font-weight:400}
+.home-view .health-fact .fact-copy a{font-weight:400;text-decoration:underline;text-underline-offset:3px}
+.home-view .quiet-trail .trail-step{width:27.2px;height:27.2px;border-width:1.6px;background:#f6fbff}
+.home-view .quiet-trail .trail-step b{font-size:11.2px;font-weight:600}
+.home-view .quiet-trail .trail-step.complete{background:var(--blue)}
+.home-view .quiet-trail .trail-step svg{width:18.4px;height:18.4px}
+.home-view .quiet-trail .trail-star{border:0;background:transparent}
+.home-view .quiet-trail .trail-star svg{width:27.2px;height:27.2px}
+body.large.home-view .health-fact .fact-eyebrow,body.large.home-view .health-fact .fact-copy,body.large.home-view .health-fact .fact-copy a{font-size:1.25rem}
+body.large.home-view .medicine-copy p{font-size:1.25rem}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .home-view #main>.screen-page>.quiet-progress:hover{transform:translateY(-1px);box-shadow:inset 0 1px 0 #ffffff,0 7px 18px #2362981a}
+}
+.home-view #main>.screen-page>.quiet-progress:active{transform:translateY(1px);box-shadow:inset 0 1px 3px #2362981a}
+@media(prefers-reduced-motion:reduce){.home-view #main>.screen-page>.quiet-progress{transition:none;transform:none}}
+@media(max-width:350px){.home-view .quiet-progress-label{flex-wrap:wrap;gap:3px 10px}.home-view .quiet-routine-top{height:auto;flex-wrap:wrap}.home-view .dose-line{flex-wrap:wrap}.home-view .dose-answers{margin-left:auto}}
+
+/* v13: compact sky-blue inspiration; large text remains an accessible override. */
+.for-you-link strong{font-weight:700}
+
+/* v14: the same solid action blue as Taken, with contrasting text. */
+.home-view #main>.screen-page>.quiet-progress,.home-view #main>.screen-page:only-child>.quiet-progress,.home-view #main>.screen-page>.health-fact{background:var(--action);border-color:var(--action);color:#fff;box-shadow:none}
+.home-view .health-fact .fact-eyebrow,.home-view .health-fact .fact-copy,.home-view .health-fact .fact-copy a{color:#fff}
+.home-view .health-fact .fact-eyebrow{font-weight:400}
+.home-view .health-fact .fact-copy,.home-view .health-fact .fact-copy a{font-weight:600}
+.home-view .quiet-progress-label small{color:#fff}
+.home-view .quiet-trail .trail-step{color:var(--blue)}
+.home-view .quiet-trail .trail-star{color:#fff}
+.history-link{font-size:12px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.history-view{max-width:680px;margin:auto}
+.history-filters{display:flex;gap:12px;flex-wrap:wrap}
+.history-filters .field{flex:1;min-width:130px}
+.history-pagination{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0}
+.history-view .check-entry{padding:12px 0;border-bottom:1px solid #bfd9f2}
+.history-view .check-entry p{font-size:14px}
+
+.home-view .quiet-trail .trail-star svg.even-star{fill:#fff;stroke:none}
+
+/* v15 panel refinement — selected pass 3 */
+.home-view #main>.screen-page>.quiet-progress,.home-view #main>.screen-page:only-child>.quiet-progress{background:linear-gradient(145deg,#eef7ff,#dceefa);color:var(--panel-ink);border-color:#bedaf0;box-shadow:inset 0 1px 0 #ffffffcc}
+.home-view #main>.screen-page>.health-fact{background:linear-gradient(145deg,#e5f2ff,#cce4f8);color:var(--panel-ink);border-color:#b4d3ec;box-shadow:inset 0 1px 0 #ffffffcc}
+.home-view .health-fact .fact-eyebrow,.home-view .health-fact .fact-copy,.home-view .health-fact .fact-copy a,.home-view .quiet-progress-label small{color:var(--panel-ink)}
+.home-view .quiet-trail .trail-star svg.even-star{fill:var(--panel-ink)}
+.history-link{display:inline;margin-left:4px;white-space:nowrap}

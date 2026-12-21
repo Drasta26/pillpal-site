@@ -1,0 +1,297 @@
+// Adherence helpers: supply estimate, weekly insight, milestones, daily tips,
+// calendar reminders and the "tell my pal" message. Pure functions, device-only.
+import { dayKey, shiftDay, doses, ZONE } from "./model.mjs";
+
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+const active = (state, today) =>
+  state.medicines.filter((m) => !m.archived && (!m.end || m.end >= today));
+
+// ---------- Supply ("how many do I have left?") ----------
+export function validStock(stock) {
+  return (
+    stock == null ||
+    (typeof stock === "object" &&
+      Number.isFinite(stock.count) &&
+      stock.count >= 0 &&
+      stock.count <= 9999 &&
+      Number.isFinite(stock.perDose) &&
+      stock.perDose > 0 &&
+      stock.perDose <= 20 &&
+      typeof stock.asOf === "string" &&
+      Number.isFinite(Date.parse(stock.asOf)))
+  );
+}
+function family(state, m) {
+  const ids = new Set([m.id]);
+  let grew = true;
+  while (grew) {
+    grew = false;
+    for (const x of state.medicines) {
+      if (ids.has(x.id) && x.replacesId && !ids.has(x.replacesId)) {
+        ids.add(x.replacesId);
+        grew = true;
+      }
+      if (x.replacesId && ids.has(x.replacesId) && !ids.has(x.id)) {
+        ids.add(x.id);
+        grew = true;
+      }
+    }
+  }
+  return ids;
+}
+export function supplyLeft(state, m) {
+  const stock = m?.stock;
+  if (!stock || !validStock(stock)) return null;
+  const ids = family(state, m);
+  const used =
+    state.records.filter(
+      (r) =>
+        r.status === "taken" &&
+        ids.has(r.medicineId) &&
+        String(r.recordedAt) > stock.asOf,
+    ).length * stock.perDose;
+  const remaining = Math.max(0, Math.round((stock.count - used) * 100) / 100);
+  const perDay =
+    (m.frequency === "weekly" ? m.times.length / 7 : m.times.length) *
+    stock.perDose;
+  const days = perDay > 0 ? Math.floor(remaining / perDay) : null;
+  return { remaining, days, low: days !== null && days <= 7 };
+}
+export function lowSupply(state, today = dayKey()) {
+  return active(state, today)
+    .filter((m) => m.start <= today)
+    .map((m) => ({ medicine: m, ...supplyLeft(state, m) }))
+    .filter((x) => x.low)
+    .sort((a, b) => a.days - b.days);
+}
+
+// ---------- Milestones: lifetime check-in days, never reset ----------
+export const MILESTONES = [7, 14, 30, 60, 100, 200, 365];
+export function milestone(state) {
+  const total = new Set(state.records.map((r) => r.date)).size;
+  const next = MILESTONES.find((n) => n > total) || null;
+  const reached = [...MILESTONES].reverse().find((n) => n <= total) || 0;
+  return { total, next, reached };
+}
+
+// ---------- Weekly insight: one matched, practical idea ----------
+const part = (time) =>
+  time < "12:00" ? "morning" : time < "17:00" ? "afternoon" : "evening";
+export function weekInsight(state, today = dayKey(), nowTime = "23:59") {
+  let planned = 0,
+    taken = 0,
+    notTaken = 0,
+    blank = 0;
+  const gaps = { morning: 0, afternoon: 0, evening: 0 },
+    reasons = {},
+    days = new Set();
+  for (let i = 6; i >= 0; i--) {
+    const date = shiftDay(today, -i);
+    for (const d of doses(state, date)) {
+      if (date === today && d.time > nowTime) continue;
+      planned++;
+      const r = state.records.find((x) => x.id === d.id);
+      if (!r) {
+        if (date !== today) {
+          blank++;
+          gaps[part(d.time)]++;
+        }
+        continue;
+      }
+      days.add(date);
+      if (r.status === "taken") taken++;
+      else {
+        notTaken++;
+        gaps[part(d.time)]++;
+        if (r.reason) reasons[r.reason] = (reasons[r.reason] || 0) + 1;
+      }
+    }
+  }
+  const topReason = Object.entries(reasons).sort((a, b) => b[1] - a[1])[0];
+  const hardest = Object.entries(gaps).sort((a, b) => b[1] - a[1])[0];
+  const hardestPart = hardest && hardest[1] >= 2 ? hardest[0] : null;
+  let tip;
+  if (!planned)
+    tip = {
+      text: "Add your medicines and tick them each day. Your week will appear here.",
+      action: "add",
+      label: "Add a medicine",
+    };
+  else if (topReason?.[0] === "Ran out")
+    tip = {
+      text: "Running out got in the way. An order reminder a week ahead can help.",
+      action: "orders",
+      label: "Set an order reminder",
+    };
+  else if (topReason?.[0] === "Concern about medicine")
+    tip = {
+      text: "You noted a concern about a medicine. A pharmacist can talk it through with you. Please do not stop a medicine without advice.",
+      action: "help",
+      label: "Where to get advice",
+    };
+  else if (topReason?.[0] === "Routine changed")
+    tip = {
+      text: "Your routine changed this week. Linking medicines to something you do every day, wherever you are, can help.",
+      action: "cue",
+      label: "Choose a daily cue",
+    };
+  else if (hardestPart)
+    tip = {
+      text: `${hardestPart[0].toUpperCase() + hardestPart.slice(1)}s had the most gaps this week. Try linking that time to something you already do.`,
+      action: "cue",
+      label: "Choose a daily cue",
+    };
+  else if (planned < 4 && notTaken + blank === 0)
+    tip = {
+      text: "A good start. Keep ticking each medicine as you take it.",
+      action: "",
+      label: "",
+    };
+  else if (notTaken + blank === 0)
+    tip = {
+      text: "Every planned medicine has a tick this week. Whatever you are doing is working. Keep it just as it is.",
+      action: "",
+      label: "",
+    };
+  else
+    tip = {
+      text: "A good week. One gap does not undo your progress. Today is a fresh start.",
+      action: "",
+      label: "",
+    };
+  return {
+    planned,
+    taken,
+    notTaken,
+    blank,
+    days: days.size,
+    hardestPart,
+    topReason: topReason?.[0] || "",
+    tip,
+  };
+}
+
+// ---------- Daily tips (general routine support, not medical advice) ----------
+export const TIPS = [
+  "Take your medicines at the same moment each day, such as after brushing your teeth. A fixed moment is easier to remember than a clock time.",
+  "Tick straight after you take them. Then you never have to wonder, “Did I take it?”",
+  "Ask for your repeat prescription about a week before you run out.",
+  "Going away? Pack your medicines in your hand luggage, with a few days extra.",
+  "Worried about a side effect? Talk to your pharmacist before you stop. There is often another option.",
+  "A weekly pill organiser lets you see at a glance what you have taken. Ask your pharmacist if it suits your medicines.",
+  "Keep medicines where you will see them at the right time, stored as the label says and out of children’s reach.",
+  "Hard to open the pack or read the label? Your pharmacy can supply easy-open tops and large-print labels.",
+  "Taking several medicines? You can ask your GP practice or pharmacist for a medicines review.",
+  "A blank day does not undo your progress. Today is a fresh start.",
+  "Bring your medicine list to every appointment. You can export yours from History.",
+  "Tell someone you trust that you are keeping a routine. A little encouragement goes a long way.",
+  "Knowing what each medicine is for makes it easier to keep going. If you are not sure, ask your pharmacist.",
+  "Started a new medicine? In England, many pharmacies offer a free New Medicine Service to answer your questions.",
+];
+export function tipForDay(date = dayKey()) {
+  const n = Math.floor(Date.parse(date + "T12:00:00Z") / 86400000);
+  return TIPS[((n % TIPS.length) + TIPS.length) % TIPS.length];
+}
+
+// ---------- "Tell my pal": a private, medicine-free message ----------
+export function palMessage(state, today = dayKey()) {
+  const ds = doses(state, today);
+  if (!ds.length) return null;
+  const records = ds.map((d) => state.records.find((r) => r.id === d.id));
+  if (records.some((r) => !r)) return null;
+  const name = String(state.settings.palName || "").trim();
+  const hello = name ? `Hello ${name}, ` : "";
+  const all = records.every((r) => r.status === "taken");
+  const body = all
+    ? "I’ve taken my medicines today ✓"
+    : "I’ve checked in with my medicines today ✓";
+  return (hello ? hello + body : body) + " (sent with PillPal)";
+}
+
+// ---------- Calendar reminders (.ics): work with the app closed, no account ----------
+const DAYS = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"];
+const pad = (n) => String(n).padStart(2, "0");
+export function reminderSlots(state, today = dayKey()) {
+  const slots = new Map();
+  for (const m of active(state, today)) {
+    if (!["daily", "weekly"].includes(m.frequency)) continue;
+    for (const t of m.times) {
+      if (!TIME.test(t)) continue;
+      const key =
+        m.frequency === "weekly" ? `weekly-${Number(m.weekday)}-${t}` : `daily-${t}`;
+      slots.set(key, {
+        key,
+        time: t,
+        frequency: m.frequency,
+        weekday: Number(m.weekday),
+      });
+    }
+  }
+  // A daily slot already covers a weekly one at the same time.
+  for (const s of [...slots.values()])
+    if (s.frequency === "weekly" && slots.has(`daily-${s.time}`))
+      slots.delete(s.key);
+  return [...slots.values()].sort((a, b) => a.time.localeCompare(b.time));
+}
+export function buildCalendar(state, today = dayKey(), stamp = new Date()) {
+  const slots = reminderSlots(state, today);
+  const dt = stamp.toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+  const lines = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//PillPal//Medicine reminders//EN",
+    "CALSCALE:GREGORIAN",
+    "METHOD:PUBLISH",
+    "BEGIN:VTIMEZONE",
+    "TZID:" + ZONE,
+    "BEGIN:DAYLIGHT",
+    "TZOFFSETFROM:+0000",
+    "TZOFFSETTO:+0100",
+    "TZNAME:BST",
+    "DTSTART:19700329T010000",
+    "RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU",
+    "END:DAYLIGHT",
+    "BEGIN:STANDARD",
+    "TZOFFSETFROM:+0100",
+    "TZOFFSETTO:+0000",
+    "TZNAME:GMT",
+    "DTSTART:19701025T020000",
+    "RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU",
+    "END:STANDARD",
+    "END:VTIMEZONE",
+  ];
+  for (const s of slots) {
+    let start = today;
+    if (s.frequency === "weekly")
+      for (let i = 0; i < 7; i++) {
+        const d = shiftDay(today, i);
+        if (new Date(d + "T12:00:00Z").getUTCDay() === s.weekday) {
+          start = d;
+          break;
+        }
+      }
+    const hhmm = s.time.replace(":", "");
+    lines.push(
+      "BEGIN:VEVENT",
+      `UID:pillpal-${s.key.replace(":", "")}@pillpal.app`,
+      "DTSTAMP:" + dt,
+      `DTSTART;TZID=${ZONE}:${start.replace(/-/g, "")}T${hhmm}00`,
+      "DURATION:PT5M",
+      s.frequency === "weekly"
+        ? "RRULE:FREQ=WEEKLY;BYDAY=" + DAYS[s.weekday]
+        : "RRULE:FREQ=DAILY",
+      "SUMMARY:PillPal: time for your medicines",
+      "DESCRIPTION:Open PillPal and tick what you have taken.",
+      "TRANSP:TRANSPARENT",
+      "BEGIN:VALARM",
+      "ACTION:DISPLAY",
+      "DESCRIPTION:PillPal: time for your medicines",
+      "TRIGGER:PT0M",
+      "END:VALARM",
+      "END:VEVENT",
+    );
+  }
+  lines.push("END:VCALENDAR");
+  return { count: slots.length, text: lines.join("\r\n") + "\r\n" };
+}
+export { pad };
