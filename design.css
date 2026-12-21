@@ -164,3 +164,13 @@ body.large .about-small p{font-size:16px!important}
 @media(max-width:350px){.supply-actions{grid-template-columns:1fr}}
 .supply-note.low{color:var(--pp-due)!important;font-weight:600}
 .med-tools{flex-wrap:wrap}
+
+/* ---------- Tablet photos ---------- */
+.med-photo,.dose-photo{width:56px;height:56px;border-radius:12px;object-fit:cover;border:1px solid var(--pp-border);flex-shrink:0;background:#fff}
+.medicine-row>.flex:first-child{display:flex!important;align-items:flex-start;gap:14px;flex-wrap:nowrap}
+.dose-line.has-photo{display:grid!important;grid-template-columns:56px 1fr;column-gap:14px;align-items:start}
+.dose-line.has-photo .dose-photo{grid-row:1;grid-column:1}
+.dose-line.has-photo .medicine-copy{grid-row:1;grid-column:2}
+.dose-line.has-photo .dose-answers,.dose-line.has-photo .dose-recorded{grid-column:1 / -1}
+.photo-pick-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;cursor:pointer;border:1.5px solid #c4d3e6!important;background:#fff!important;color:var(--pp-ink)!important;border-radius:12px!important;padding:10px 16px;font-size:14px;font-weight:650}
+.photo-pick-btn:focus-within{outline:3px solid #075ed3;outline-offset:3px}
