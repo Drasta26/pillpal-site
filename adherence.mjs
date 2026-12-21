@@ -193,6 +193,53 @@ export function tipForDay(date = dayKey()) {
   return TIPS[((n % TIPS.length) + TIPS.length) % TIPS.length];
 }
 
+// ---------- "What gets in the way?": tips matched to a person's main hurdle ----------
+// Idea (in our own words): people miss medicines for different reasons, so support works
+// best when it fits the person's own main reason. Informed by Prajapati A (2022), doctoral
+// thesis, University of East Anglia, https://ueaeprints.uea.ac.uk/id/eprint/93112/
+// No text, items or figures from the thesis are used here.
+export const HURDLES = [
+  { id: "forget", label: "I forget", tips: [
+    "Link your medicine to something you already do every day, like your first cup of tea.",
+    "Keep your medicines next to the thing you use at that moment, such as your toothbrush or kettle, if the label allows.",
+    "Add PillPal reminders to your phone calendar. They work even when the app is closed.",
+  ] },
+  { id: "busy", label: "My days are all different", tips: [
+    "Pick a moment, not a clock time: “when I get up” works on early and late days.",
+    "Keep a spare day’s dose in your bag, if that is safe for your medicine, for days you are out.",
+    "Before a trip or a change of shifts, check your supply in PillPal and order early.",
+  ] },
+  { id: "feelings", label: "Worry or low mood", tips: [
+    "Feeling low can make medicines feel harder. Be kind to yourself: one dose at a time.",
+    "Worried about a side effect? Write it down and ask your pharmacist. There is often another option.",
+    "If you ever feel very low or unsafe, call 111, or Samaritans free on 116 123. In an emergency call 999.",
+  ] },
+  { id: "doubt", label: "Not sure I need them", tips: [
+    "Ask your pharmacist or GP what each medicine does for you and what happens if you stop.",
+    "Feeling well can be a sign a medicine is working. Talk to your prescriber before you stop.",
+    "Add your own reason in PillPal. Seeing why it matters to you helps on hard days.",
+  ] },
+  { id: "people", label: "People around me", tips: [
+    "You can hide medicine names on screen in Settings, for privacy around others.",
+    "Choose one person you trust as your pal. A quick “done today” can keep you going.",
+    "If others put you off your medicines, your pharmacist can help you think it through, in confidence.",
+  ] },
+  { id: "me", label: "It does not feel like me", tips: [
+    "Taking a medicine does not define you. It is one small thing you do for the life you want.",
+    "Think of it like brushing your teeth: a short daily habit that looks after you.",
+    "Write a reason that is about you and your plans, not the illness.",
+  ] },
+];
+export function hurdleById(id) {
+  return HURDLES.find((h) => h.id === id) || null;
+}
+export function tipFor(hurdleId, date = dayKey()) {
+  const h = hurdleById(hurdleId);
+  const n = Math.floor(Date.parse(date + "T12:00:00Z") / 86400000);
+  if (!h || n % 3 === 0) return tipForDay(date);
+  return h.tips[((n % h.tips.length) + h.tips.length) % h.tips.length];
+}
+
 // ---------- "Tell my pal": a private, medicine-free message ----------
 export function palMessage(state, today = dayKey()) {
   const ds = doses(state, today);
