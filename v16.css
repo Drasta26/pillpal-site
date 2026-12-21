@@ -58,7 +58,7 @@
 .history-link{padding:6px 2px}
 .text-button{min-height:44px}
 .switch-row input[type=checkbox]{width:30px;height:30px}
-.about-panel a{display:inline-block;padding:6px 0}
+
 
 /* Larger text setting: lift the small print too */
 body.large .routine-summary,body.large .fact-copy,body.large .assist-note,body.large .subtle{font-size:16px}
@@ -69,7 +69,7 @@ body.large .my-reason{font-size:17px}
 .quiet-routine .routine-summary{margin-top:8px}
 .help-links a{display:flex;align-items:center;min-height:44px}
 .fact-copy a{padding:12px 10px;margin:-12px -6px}
-.about-panel a{padding:12px 0}
+
 #modal-body>.single-page-editor .notes-preview{max-height:none;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
 body.large .for-you,body.large [data-me-time]{white-space:normal}
 .nav .pal{color:#2f6fb5}

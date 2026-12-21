@@ -1,7 +1,7 @@
 import {dayKey,shiftDay} from './model.mjs';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const friendlyDate=key=>{try{return new Intl.DateTimeFormat('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(key+'T12:00:00Z'))}catch{return key}};
-export function greeting(now=new Date()){const hour=now.getHours();return 'Your '+(hour<12?'Morning':hour<17?'Afternoon':'Evening')}
+export function greeting(now=new Date()){const hour=now.getHours();return 'Good '+(hour<12?'morning':hour<17?'afternoon':'evening')}
 export function historyPage(records,{range='month',month=dayKey().slice(0,7),page=0,today=dayKey()}={}){
  const from=shiftDay(today,range==='week'?-6:range==='30'?-29:-364);
  const selected=records.filter(r=>r.date>=from&&r.date<=today&&(range!=='month'||r.date.slice(0,7)===month)).slice().sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time)||a.id.localeCompare(b.id));
