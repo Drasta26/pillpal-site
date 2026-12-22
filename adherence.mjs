@@ -2,6 +2,9 @@
 // calendar reminders and the "tell my pal" message. Pure functions, device-only.
 import { dayKey, shiftDay, doses, ZONE } from "./model.mjs";
 
+// Kept here (not imported) so a cached older model.mjs can never stop the app loading.
+export const daysApart = (a, b) =>
+  Math.round((Date.parse(b + "T12:00:00Z") - Date.parse(a + "T12:00:00Z")) / 86400000);
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 const active = (state, today) =>
   state.medicines.filter((m) => !m.archived && (!m.end || m.end >= today));
@@ -21,7 +24,7 @@ export function validStock(stock) {
       Number.isFinite(Date.parse(stock.asOf)))
   );
 }
-function family(state, m) {
+export function family(state, m) {
   const ids = new Set([m.id]);
   let grew = true;
   while (grew) {
@@ -48,11 +51,12 @@ export function supplyLeft(state, m) {
       (r) =>
         r.status === "taken" &&
         ids.has(r.medicineId) &&
-        String(r.recordedAt) > stock.asOf,
+        String(r.takenAt || r.recordedAt) > stock.asOf,
     ).length * stock.perDose;
   const remaining = Math.max(0, Math.round((stock.count - used) * 100) / 100);
+  // As needed: no set pattern, so no estimate of days left (perDay is 0).
   const perDay =
-    (m.frequency === "weekly" ? m.times.length / 7 : m.times.length) *
+    (m.frequency === "weekly" ? m.times.length / 7 : m.frequency === "alternate" ? m.times.length / 2 : m.times.length) *
     stock.perDose;
   const days = perDay > 0 ? Math.floor(remaining / perDay) : null;
   return { remaining, days, low: days !== null && days <= 7 };
@@ -108,7 +112,7 @@ export function lowSupply(state, today = dayKey()) {
 // ---------- Milestones: lifetime check-in days, never reset ----------
 export const MILESTONES = [7, 14, 30, 60, 100, 200, 365];
 export function milestone(state) {
-  const total = new Set(state.records.map((r) => r.date)).size;
+  const total = new Set(state.records.filter((r) => !r.asNeeded).map((r) => r.date)).size;
   const next = MILESTONES.find((n) => n > total) || null;
   const reached = [...MILESTONES].reverse().find((n) => n <= total) || 0;
   return { total, next, reached };
@@ -151,7 +155,13 @@ export function weekInsight(state, today = dayKey(), nowTime = "23:59") {
   const hardest = Object.entries(gaps).sort((a, b) => b[1] - a[1])[0];
   const hardestPart = hardest && hardest[1] >= 2 ? hardest[0] : null;
   let tip;
-  if (!planned)
+  if (!planned && active(state, today).length)
+    tip = {
+      text: "Nothing was planned at a set time this week. Your entries are in the list below.",
+      action: "",
+      label: "",
+    };
+  else if (!planned)
     tip = {
       text: "Add your medicines and tick them each day. Your week will appear here.",
       action: "add",
@@ -301,22 +311,25 @@ const pad = (n) => String(n).padStart(2, "0");
 export function reminderSlots(state, today = dayKey()) {
   const slots = new Map();
   for (const m of active(state, today)) {
-    if (!["daily", "weekly"].includes(m.frequency)) continue;
+    if (!["daily", "weekly", "alternate"].includes(m.frequency)) continue;
+    const first = m.frequency === "alternate" ? (m.start > today ? m.start : today) : today;
+    const start = m.frequency === "alternate" && daysApart(m.anchor, first) % 2 ? shiftDay(first, 1) : first;
     for (const t of m.times) {
       if (!TIME.test(t)) continue;
       const key =
-        m.frequency === "weekly" ? `weekly-${Number(m.weekday)}-${t}` : `daily-${t}`;
+        m.frequency === "weekly" ? `weekly-${Number(m.weekday)}-${t}` : m.frequency === "alternate" ? `alternate${Math.abs(daysApart("2026-01-01", start) % 2)}-${t}` : `daily-${t}`;
       slots.set(key, {
         key,
         time: t,
         frequency: m.frequency,
         weekday: Number(m.weekday),
+        start,
       });
     }
   }
-  // A daily slot already covers a weekly one at the same time.
+  // A daily slot already covers a weekly or every-other-day one at the same time.
   for (const s of [...slots.values()])
-    if (s.frequency === "weekly" && slots.has(`daily-${s.time}`))
+    if (s.frequency !== "daily" && slots.has(`daily-${s.time}`))
       slots.delete(s.key);
   return [...slots.values()].sort((a, b) => a.time.localeCompare(b.time));
 }
@@ -348,7 +361,7 @@ export function buildCalendar(state, today = dayKey(), stamp = new Date()) {
     "END:VTIMEZONE",
   ];
   for (const s of slots) {
-    let start = today;
+    let start = s.start;
     if (s.frequency === "weekly")
       for (let i = 0; i < 7; i++) {
         const d = shiftDay(today, i);
@@ -366,7 +379,9 @@ export function buildCalendar(state, today = dayKey(), stamp = new Date()) {
       "DURATION:PT5M",
       s.frequency === "weekly"
         ? "RRULE:FREQ=WEEKLY;BYDAY=" + DAYS[s.weekday]
-        : "RRULE:FREQ=DAILY",
+        : s.frequency === "alternate"
+          ? "RRULE:FREQ=DAILY;INTERVAL=2"
+          : "RRULE:FREQ=DAILY",
       "SUMMARY:PillPal: time for your medicines",
       "DESCRIPTION:Open PillPal and tick what you have taken.",
       "TRANSP:TRANSPARENT",
