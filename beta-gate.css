@@ -1,0 +1,14 @@
+/* Beta code screen (beta-gate.js). While it shows, the app underneath is hidden from everyone,
+   screen readers included; nothing in the app or its saved medicines changes. */
+.beta-locked body>:not(#beta-gate){display:none!important}
+#beta-gate{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:16px;box-sizing:border-box;background:#f4f7fb}
+#beta-gate form{width:100%;max-width:340px;box-sizing:border-box;padding:24px 20px;border:1px solid #e1e8f2;border-radius:16px;background:#fff;text-align:center;display:grid;justify-items:center;gap:8px}
+#beta-gate img{border-radius:15px}
+#beta-gate h1{margin:0;letter-spacing:-.01em;font-size:1.5rem;color:#0e2a47}
+#beta-gate p{margin:0;color:#2b4260;font-size:1rem;line-height:1.4}
+#beta-gate input{width:100%;max-width:220px;height:52px;box-sizing:border-box;margin-top:4px;border:2px solid #a9c3e3;border-radius:14px;background:#fff;color:#0e2a47;font:inherit;font-size:1.6rem;font-weight:700;letter-spacing:.3em;text-indent:.3em;text-align:center}
+#beta-gate input:focus{outline:3px solid #9fc4ee;border-color:#075ed3}
+#beta-gate #beta-message{min-height:1.4em;font-size:.95rem;font-weight:600;color:#b4231a}
+#beta-gate button{width:100%;min-height:48px;border:0;border-radius:14px;background:#075ed3;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+#beta-gate .beta-small{font-size:.9rem;color:#56677d}
+#beta-gate a{color:#075ed3;font-weight:600;display:inline-block;padding:4px 0}
