@@ -3,7 +3,7 @@
 // It only covers the page. It never reads, changes or removes saved medicines.
 (function () {
   'use strict';
-  var PASS_KEY = 'pillpal.betaOpen'; // sessionStorage: asked again each time the app is opened, not on a refresh
+  var PASS_KEY = 'pillpal.betaOpen'; // kept on this device, so the code is asked once (owner, 22 Dec); Erase everything clears it
 
   function ddmmyy(timeZone) {
     var opts = { day: '2-digit', month: '2-digit', year: '2-digit' };
@@ -13,8 +13,13 @@
     return parts.day + parts.month + parts.year;
   }
   function right(code) { return /^\d{6}$/.test(code) && (code === ddmmyy('Europe/London') || code === ddmmyy()); }
-  function remember() { try { sessionStorage.setItem(PASS_KEY, '1'); } catch (e) { /* storage unavailable: asked again after a refresh */ } }
-  function remembered() { try { return sessionStorage.getItem(PASS_KEY) === '1'; } catch (e) { return false; } }
+  // If the browser blocks lasting storage, it is remembered until the app is closed
+  function remember() {
+    try { localStorage.setItem(PASS_KEY, '1'); return; } catch (e) { /* try the shorter memory */ }
+    try { sessionStorage.setItem(PASS_KEY, '1'); } catch (e) { /* storage unavailable: asked again after a refresh */ }
+  }
+  function has(kind) { try { return window[kind].getItem(PASS_KEY) === '1'; } catch (e) { return false; } }
+  function remembered() { return has('localStorage') || has('sessionStorage'); }
 
   // bimuti.com passes on the code already typed there (#beta=ddmmyy), so nobody types it twice
   var passed = /^#beta=(\d{6})$/.exec(location.hash);
@@ -33,7 +38,7 @@
       '<h1>PillPal beta</h1><p id="beta-help">Enter today\'s 6-digit beta code.</p>' +
       '<input type="text" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="Beta code" aria-describedby="beta-help beta-message">' +
       '<p id="beta-message" role="alert"></p><button type="submit">Open PillPal</button>' +
-      '<p class="beta-small">Medicines you have saved stay safe on this device.</p>' +
+      '<p class="beta-small">PillPal remembers the code on this device. Medicines you have saved stay safe.</p>' +
       '<p class="beta-small">No code? <a href="mailto:drasta@bimuti.com?subject=PillPal">Email Drasta</a></p>' +
       '<p class="beta-small">Urgent help: <a href="tel:111">NHS 111</a> or <a href="tel:999">999</a></p></form>';
     document.body.appendChild(box);
