@@ -5,8 +5,8 @@ export function extractLabelDraft(text){
  const unit=/\b\d+(?:[.,]\d+)?\s*(?:mg|mcg|micrograms?|grams?|ml|units?|%)\b/i;
  const instruction=/^(?:take|apply|use|inhale|instil|instill|inject|swallow|dissolve|chew)\b/i;
  const candidates=[...new Set(lines.filter(x=>unit.test(x)&&!instruction.test(x)&&!/(?:batch|expiry|expires|phone|tel:|address|patient|dispensed|manufactur)/i.test(x)&&x.length<=100))].slice(0,6);
- const directionLines=lines.filter(x=>instruction.test(x)&&x.length<=200);
- return {name:candidates.length===1?candidates[0]:'',directions:directionLines.length===1?directionLines[0]:'',candidates,frequency:'',times:[''],weekday:1,cue:'',warnings:[...(candidates.length!==1?['Choose the medicine name from the label.']:[]),...(directionLines.length!==1?['Enter the directions from your prescription label.']:[]),'Check every digit, strength and unit. Image recognition can be wrong.']};
+ const directionLines=lines.map((x,i)=>instruction.test(x)&&x.length<=200?(/\b(a day|daily|times|every|night|morning|evening|bedtime|needed|required|weekly|week)\b/i.test(x)||!lines[i+1]||!/\b(a day|daily|times|every|night|morning|evening|bedtime|needed|required|weekly|week|for \d+ days?)\b/i.test(lines[i+1])?x:x+' '+lines[i+1]).slice(0,140):null).filter(Boolean);
+ const directions=directionLines.length===1?directionLines[0]:'',plan=scheduleFromDirections(directions);return {name:candidates.length===1?candidates[0]:'',directions,candidates,frequency:plan?.frequency||'',times:plan?.times?.length?plan.times:[''],weekday:plan?.weekday??1,cue:'',plan,warnings:[...(candidates.length!==1?['Choose the medicine name from the label.']:[]),...(directionLines.length!==1?['Enter the directions from your prescription label.']:[]),'Check every digit, strength and unit. Image recognition can be wrong.']};
 }
 const numbers={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50};
 export function parseSpokenTimes(text){
@@ -29,4 +29,43 @@ export function buildNativeNotifications(state,now=new Date()){
  const notifications=chosen.map((item,i)=>({id:710000+i,title:'PillPal · medicine reminder',body:'Your medicine routine is ready to check.',schedule:{at:new Date(item.at),allowWhileIdle:true},extra:{steady:true,kind:'medicine'}}));
  orderDates.forEach((at,i)=>notifications.push({id:710060+i,title:'PillPal · time to order',body:'Check your medicine order reminder in PillPal.',schedule:{at,allowWhileIdle:true},extra:{steady:true,kind:'order'}}));
  return {notifications,last:chosen.at(-1)?.at,omitted:plan.omitted+orderOmitted,truncated:plan.items.length>chosen.length,doseCount:chosen.length,orderCount:orderDates.length};
+}
+
+// ---------- Label directions -> suggested schedule ----------
+// Reads only HOW OFTEN from the label wording. It never reads or changes the dose.
+// Returns null when the wording is unclear, so the person chooses instead.
+const W = { once: 1, one: 1, twice: 2, two: 2, three: 3, thrice: 3, four: 4 };
+const DEFAULT_TIMES = { 1: ["08:00"], 2: ["08:00", "20:00"], 3: ["08:00", "14:00", "20:00"], 4: ["08:00", "12:00", "16:00", "20:00"] };
+const DAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+export function scheduleFromDirections(text) {
+  const s = " " + String(text || "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ") + " ";
+  if (!s.trim()) return null;
+  const course = s.match(/ for (\d{1,3}) days? /);
+  const courseDays = course && Number(course[1]) >= 1 && Number(course[1]) <= 365 ? Number(course[1]) : undefined;
+  const out = (o, label) => ({ ...o, label, ...(courseDays ? { courseDays } : {}) });
+  if (/ (when required|when needed|as needed|as required|if needed|if required|prn) /.test(s)) return out({ frequency: "asneeded", times: [] }, "Only when you need it");
+  if (/ (every other day|alternate days?|on alternate days) /.test(s)) return out({ frequency: "alternate", times: ["08:00"] }, "Every other day");
+  if (/ (once a week|once weekly|every week|weekly) /.test(s)) {
+    const d = DAYS.findIndex((x) => s.includes(" " + x));
+    return out({ frequency: "weekly", times: ["08:00"], weekday: d >= 0 ? d : 1 }, "Once a week" + (d >= 0 ? " on " + DAYS[d][0].toUpperCase() + DAYS[d].slice(1) : ""));
+  }
+  let n = null;
+  const m = s.match(/ (once|one|twice|two|three|thrice|four|[1-4]) (times? )?(a|per|each|every) day /) || s.match(/ (once|twice|thrice) daily /) || s.match(/ (three|four|[34]) times daily /);
+  if (m) n = W[m[1]] || Number(m[1]);
+  else if (/ (bd|bid|b d) /.test(s) || / morning and (at )?(night|evening|bedtime) /.test(s)) n = 2;
+  else if (/ (tds|tid|t d s) /.test(s)) n = 3;
+  else if (/ (qds|qid|q d s) /.test(s)) n = 4;
+  else if (/ every 12 hours /.test(s)) n = 2;
+  else if (/ every 8 hours /.test(s)) n = 3;
+  else if (/ every 6 hours /.test(s)) n = 4;
+  else if (/ (daily|each day|every day|a day|od|each morning|every morning|in the morning|each night|every night|at night|at bedtime|before bed|in the evening|each evening|every evening) /.test(s)) n = 1;
+  if (!n || n < 1 || n > 4) return null;
+  let times = DEFAULT_TIMES[n];
+  if (n === 1) {
+    if (/ (at night|each night|every night|at bedtime|before bed|night time|nightly) /.test(s)) times = ["22:00"];
+    else if (/ (in the evening|each evening|every evening|with your evening meal|with evening meal) /.test(s)) times = ["18:00"];
+    else if (/ (at lunchtime|at midday|with lunch) /.test(s)) times = ["13:00"];
+  }
+  const words = { 1: "Once a day", 2: "Twice a day", 3: "3 times a day", 4: "4 times a day" };
+  return out({ frequency: "daily", times }, words[n] + " at " + times.join(", "));
 }
