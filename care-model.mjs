@@ -1,5 +1,5 @@
-import {checkInJourney} from './support-model.mjs?v=40';
-import {dayKey,shiftDay,doses,makeSample,setRecord,recordFor} from './model.mjs?v=40';
+import {checkInJourney} from './support-model.mjs?v=41';
+import {dayKey,shiftDay,doses,makeSample,setRecord,recordFor} from './model.mjs?v=41';
 export function makeMobileSample(today=dayKey()){
  const s=makeSample(today),start=shiftDay(today,-6);
  s.medicines=[['morning','Morning tablet','1 tablet'],['vitamin','Breakfast tablet','1 tablet'],['capsule','Morning capsule','1 capsule'],['evening','Daily vitamin','1 tablet']].map(([id,name,directions])=>({id,name,directions:directions+' · example only',times:['08:00'],frequency:'daily',weekday:1,cue:'With my usual morning routine',start,archived:false}));

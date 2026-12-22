@@ -209,3 +209,64 @@ body.large .as-needed .last-taken{font-size:19px}
 .backup-pick input{width:1px!important;height:1px!important;min-height:0!important;padding:0!important}
 .backup-pick:focus-within{outline:3px solid var(--pp-brand);outline-offset:3px}
 .backup-list{margin:0 0 14px;padding-left:20px;color:var(--pp-text)}
+
+/* 22 Dec, layout check: spacing, edges and alignment on every screen */
+/* Nothing sits hard against the bottom of its card. */
+.other-routine{padding:0 20px!important}
+.other-routine[open]{padding-bottom:18px!important}
+.other-routine summary .due-chip{margin-left:8px;vertical-align:middle}
+.page-heading>.primary:has(.add-label){width:52px!important;min-width:52px;height:52px!important;min-height:52px!important;padding:0!important;border-radius:50%!important;flex:0 0 52px}
+/* Cards and buttons in a list keep the same gap. */
+main .list{display:grid;gap:var(--pp-gap)}
+main .list>.card{margin:0!important}
+.history-entries{display:grid;gap:10px}
+.history-entries .check-entry{margin:0!important;padding:14px 16px 6px!important;background:var(--pp-surface);border:1px solid var(--pp-border)!important;border-radius:var(--pp-r)}
+.history-entries .check-entry p{margin-bottom:0}
+main .primary.wide+.secondary.wide{margin-top:10px}
+.settings-group{margin:20px 4px 8px!important}
+.progress-layout{display:grid;gap:var(--pp-gap)}
+.progress-layout>*{margin:0!important}
+.task-menu{display:grid!important;gap:10px!important}
+.task-menu>button{margin:0!important;min-height:64px}
+/* Links line up with the text above them. */
+.text-button:not(.wide){padding-left:0!important;padding-right:0!important}
+.schedule-help p{padding-left:0!important;padding-right:0!important;margin-left:0!important;margin-right:0!important}
+/* Windows: even space on all sides, and room for button words on one line. */
+#modal{padding:0!important}
+#modal #modal-body{padding:24px!important}
+.modal-head h2{color:var(--pp-ink);font-weight:700!important;letter-spacing:-.4px!important}
+#modal .check-entry,#modal .supply-fields{border-color:var(--pp-border)!important}
+#modal .supply-fields>div{align-items:end}
+#modal .modal-actions>*{flex:1 1 0;min-height:52px;font-size:16px}
+#vault-form>.primary{width:100%}
+.backup-pick{justify-content:center!important;text-align:center}
+.day-picks legend{font-weight:700;font-size:14px}
+.tag{text-transform:none!important;letter-spacing:0!important;font-size:13px!important}
+.switch-row .secondary{white-space:nowrap;flex:0 0 auto}
+main>.quiet-heading h1,main .account-gate h1,main h1{font-size:30px!important;letter-spacing:-.6px!important;line-height:1.15!important}
+.medicine-row .text-button,#modal .check-entry .text-button{margin-right:10px}
+#modal .check-entry+.check-entry{margin-top:12px!important}
+#modal .check-list>.check-entry{margin-top:0!important}
+.progress-layout>:first-child{padding:16px 18px!important;background:var(--pp-surface)!important;border:1px solid var(--pp-border)!important;border-radius:var(--pp-r)!important}
+/* Larger text: everything a person reads grows, not only Today. */
+body.large #modal p,body.large #modal li,body.large .check-entry p,body.large .history-view p,body.large .insight-card .insight-numbers{font-size:17px!important;line-height:1.5}
+body.large .day-picks legend{font-size:17px}
+body.large #modal button,body.large .supply-actions .primary,body.large .supply-actions .secondary,body.large .text-button,body.large .routine-settings,body.large .history-chip,body.large .other-routine summary,body.large .task-menu>button,body.large .med-tools button,body.large .quiet-order{font-size:17px!important}
+body.large .medicine-row p,body.large .medicine-row button,body.large .medicine-row .photo-pick-btn,body.large .schedule-help,body.large .schedule-help summary,body.large .supply-by,body.large .settings-compact .switch-row p,body.large .chat-disclosure,body.large .routine-summary,body.large .page-heading .subtle{font-size:17px!important}
+body.large #modal button small,body.large .task-menu small,body.large .for-you-link small,body.large .settings-links small,body.large .quiet-progress small,body.large .quiet-order small,body.large .tag,body.large .due-chip{font-size:15px!important}
+body.large #modal .close{font-size:24px!important}
+/* Date and time boxes stay inside the window on small phones and in Safari. */
+.time-grid>*,.form-grid>*{min-width:0}
+input[type=time],input[type=date]{min-width:0!important;max-width:100%;box-sizing:border-box}
+@supports (-webkit-touch-callout:none){input[type=time],input[type=date]{-webkit-appearance:none;appearance:none;min-height:48px}input::-webkit-date-and-time-value{text-align:left}}
+.settings-links button{padding-top:10px!important;padding-bottom:10px!important}
+@media(max-width:360px){
+ .time-grid input[type=time]{font-size:16px;padding-left:8px;padding-right:6px}
+ body:not(.large) .quiet-routine-top{gap:6px!important;flex-wrap:nowrap!important}
+ body:not(.large) .quiet-routine-top>div{gap:6px;flex-wrap:nowrap}
+ body:not(.large) .quiet-routine-top h2{font-size:20px!important}
+ body:not(.large) .quiet-routine-top .due-chip{font-size:12px!important;padding:4px 7px!important}
+ body:not(.large) .routine-settings{font-size:13px!important;padding-left:0!important;padding-right:0!important;white-space:nowrap}
+ .dose-answer{padding-left:4px!important;padding-right:4px!important}
+}
+body.large .progress-layout>:first-child p,body.large .progress-layout>:first-child small{font-size:16px!important}
