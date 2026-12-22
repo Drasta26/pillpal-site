@@ -1,7 +1,7 @@
 // Adherence helpers: supply estimate, weekly insight, milestones, daily tips,
 // calendar reminders and the "tell my pal" message. Pure functions, device-only.
-import { dayKey, shiftDay, doses, ZONE } from "./model.mjs";
-import { londonInstant } from "./assist-model.mjs?v=3";
+import { dayKey, shiftDay, doses, dueOn, cycleDay, ZONE } from "./model.mjs?v=40";
+import { londonInstant } from "./assist-model.mjs?v=40";
 
 // Kept here (not imported) so a cached older model.mjs can never stop the app loading.
 export const daysApart = (a, b) =>
@@ -43,7 +43,18 @@ export function family(state, m) {
   }
   return ids;
 }
-export function supplyLeft(state, m) {
+// Set days and courses with breaks are counted day by day, because an average would hide a run-out.
+function daysCovered(state, m, dosesLeft, today) {
+  let left = dosesLeft;
+  for (let i = 0; i < 800; i++) {
+    const date = shiftDay(today, i);
+    if (!dueOn({ ...m, start: today, end: undefined, archived: false }, date)) continue;
+    left -= i ? m.times.length : m.times.filter((t) => !state.records.some((r) => r.id === `${m.id}|${date}|${t}`)).length;
+    if (left < 0) return i;
+  }
+  return 800;
+}
+export function supplyLeft(state, m, today = dayKey()) {
   const stock = m?.stock;
   if (!stock || !validStock(stock)) return null;
   const ids = family(state, m);
@@ -59,7 +70,9 @@ export function supplyLeft(state, m) {
   const perDay =
     (m.frequency === "weekly" ? m.times.length / 7 : m.frequency === "alternate" ? m.times.length / 2 : m.times.length) *
     stock.perDose;
-  const days = perDay > 0 ? Math.floor(remaining / perDay) : null;
+  const days = ["days", "cycle"].includes(m.frequency)
+    ? daysCovered(state, m, Math.floor(remaining / stock.perDose), today)
+    : perDay > 0 ? Math.floor(remaining / perDay) : null;
   return { remaining, days, low: days !== null && days <= 7 };
 }
 // ---------- "Order by" date that knows weekends and bank holidays ----------
@@ -89,7 +102,7 @@ export function isWorkingDay(key, holidays = BANK_HOLIDAYS) {
   return wd !== 0 && wd !== 6 && !holidays.has(key);
 }
 export function orderPlan(state, m, today = dayKey()) {
-  const left = supplyLeft(state, m);
+  const left = supplyLeft(state, m, today);
   if (!left || left.days === null) return null;
   const runOut = shiftDay(today, left.days);
   const hols = holidaysFor(state.settings?.nation);
@@ -105,7 +118,7 @@ export function orderPlan(state, m, today = dayKey()) {
 export function lowSupply(state, today = dayKey()) {
   return active(state, today)
     .filter((m) => m.start <= today)
-    .map((m) => ({ medicine: m, ...supplyLeft(state, m), plan: orderPlan(state, m, today) }))
+    .map((m) => ({ medicine: m, ...supplyLeft(state, m, today), plan: orderPlan(state, m, today) }))
     // Already ordered: stay quiet until the last two days.
     .map((x) => ({ ...x, ordered: x.medicine.orderReminder?.status === "ordered" }))
     .filter((x) => (x.ordered ? x.days <= 2 : x.low || x.plan?.soon))
@@ -320,12 +333,12 @@ const pad = (n) => String(n).padStart(2, "0");
 export function reminderSlots(state, today = dayKey()) {
   const slots = new Map();
   for (const m of active(state, today)) {
-    if (!["daily", "weekly", "alternate"].includes(m.frequency)) continue;
+    if (!["daily", "weekly", "alternate", "days", "cycle"].includes(m.frequency)) continue;
     const first = m.start > today ? m.start : today;
     const start = m.frequency === "alternate" && daysApart(m.anchor, first) % 2 ? shiftDay(first, 1) : first;
     for (const t of m.times) {
       if (!TIME.test(t)) continue;
-      const key =
+      const key = m.frequency === "days" ? `days${[...m.days].sort().join("")}-${t}` : m.frequency === "cycle" ? `cycle${m.on}x${m.off}x${(((daysApart("2026-01-01", m.anchor) % (m.on + m.off)) + m.on + m.off) % (m.on + m.off))}-${t}` :
         m.frequency === "weekly" ? `weekly-${Number(m.weekday)}-${t}` : m.frequency === "alternate" ? `alternate${Math.abs(daysApart("2026-01-01", start) % 2)}-${t}` : `daily-${t}`;
       const old = slots.get(key);
       // Medicines that share a time share one alert: it starts with the first and ends with the last.
@@ -334,6 +347,7 @@ export function reminderSlots(state, today = dayKey()) {
         time: t,
         frequency: m.frequency,
         weekday: Number(m.weekday),
+        ...(m.frequency === "days" ? { days: [...m.days].sort() } : m.frequency === "cycle" ? { on: m.on, off: m.off, anchor: m.anchor } : {}),
         start: old && old.start < start ? old.start : start,
         end: old && !old.end ? undefined : m.end && old && old.end > m.end ? old.end : m.end,
       });
@@ -375,12 +389,22 @@ export function buildCalendar(state, today = dayKey(), stamp = new Date()) {
     "END:STANDARD",
     "END:VTIMEZONE",
   ];
-  for (const s of slots) {
+  // A calendar cannot say "21 days on, 7 off", so each day on becomes its own event, repeated every 28 days.
+  const events = slots.flatMap((s) => {
+    if (s.frequency !== "cycle") return [s];
+    const out = [];
+    for (let i = 0; i < s.on + s.off + Math.max(0, daysApart(s.start, s.anchor)); i++) {
+      const start = shiftDay(s.start, i), day = cycleDay(s, start);
+      if (day && !(s.end && start > s.end) && !out.some((x) => x.day === day)) out.push({ ...s, start, day, key: s.key + "-" + day });
+    }
+    return out;
+  });
+  for (const s of events) {
     let start = s.start;
-    if (s.frequency === "weekly")
+    if (s.frequency === "weekly" || s.frequency === "days")
       for (let i = 0; i < 7; i++) {
         const d = shiftDay(s.start, i);
-        if (new Date(d + "T12:00:00Z").getUTCDay() === s.weekday) {
+        if (new Date(d + "T12:00:00Z").getUTCDay() === s.weekday || (s.frequency === "days" && s.days.includes(new Date(d + "T12:00:00Z").getUTCDay()))) {
           start = d;
           break;
         }
@@ -394,6 +418,10 @@ export function buildCalendar(state, today = dayKey(), stamp = new Date()) {
       "DURATION:PT5M",
       (s.frequency === "weekly"
         ? "RRULE:FREQ=WEEKLY;BYDAY=" + DAYS[s.weekday]
+        : s.frequency === "days"
+        ? "RRULE:FREQ=WEEKLY;BYDAY=" + s.days.map((d) => DAYS[d]).join()
+        : s.frequency === "cycle"
+        ? "RRULE:FREQ=DAILY;INTERVAL=" + (s.on + s.off)
         : s.frequency === "alternate"
           ? "RRULE:FREQ=DAILY;INTERVAL=2"
           : "RRULE:FREQ=DAILY") + until(s),

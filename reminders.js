@@ -1,5 +1,5 @@
-import {buildNativeNotifications} from './assist-model.mjs?v=3';
-import {nativeAvailable,setNativePlan,clearNativePlan,testNativeReminder} from './native-bridge.js';
+import {buildNativeNotifications} from './assist-model.mjs?v=40';
+import {nativeAvailable,setNativePlan,clearNativePlan,testNativeReminder} from './native-bridge.js?v=40';
 let ui,queued=Promise.resolve(),lastPlanKey=null;
 export function reminderLabel(s){return nativeAvailable()?(s.settings.nativeReminders?'Reminders on':'Enable reminders'):'Phone app only'}
 export function reminderAction(s){return nativeAvailable()&&!s.settings.nativeReminders?'enable-reminders':'reminders'}

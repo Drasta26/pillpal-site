@@ -1,9 +1,9 @@
-import {assertPlanOwner,linkPlanOwner,preservePlanOwner} from './plan-ownership.mjs';
-import {createIndexedDBStore} from './indexeddb-store.mjs';
-import {openVault} from './vault.mjs';
-import {webVaultKey} from './web-key.mjs';
-import {validState} from '../model.mjs';
-import {validOrderReminder} from '../care-model.mjs';
+import {assertPlanOwner,linkPlanOwner,preservePlanOwner} from './plan-ownership.mjs?v=40';
+import {createIndexedDBStore} from './indexeddb-store.mjs?v=40';
+import {openVault} from './vault.mjs?v=40';
+import {webVaultKey} from './web-key.mjs?v=40';
+import {validState} from '../model.mjs?v=40';
+import {validOrderReminder} from '../care-model.mjs?v=40';
 export const META_KEY='pillpal-local-vault-v1';
 const LEGACY='steady-prototype-v1';
 const validate=s=>validState(s)&&s.medicines.every(m=>validOrderReminder(m.orderReminder));

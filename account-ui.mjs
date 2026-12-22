@@ -1,8 +1,8 @@
-import {webAccountSession} from './storage/account-session.mjs';
-import {nativeAccountSession,nativeStorageAvailable} from './native-bridge.js';
-import {createAccountClient} from './account-client.mjs';
-import {createAccessController,ACCESS_KEY} from './access-controller.mjs';
-import {accountConfig} from './account-config.mjs';
+import {webAccountSession} from './storage/account-session.mjs?v=40';
+import {nativeAccountSession,nativeStorageAvailable} from './native-bridge.js?v=40';
+import {createAccountClient} from './account-client.mjs?v=40';
+import {createAccessController,ACCESS_KEY} from './access-controller.mjs?v=40';
+import {accountConfig} from './account-config.mjs?v=40';
 const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function initAccountUI({modal,close,onChange,notify=()=>{},beforeIdentityChange=()=>{},onIdentityChange=()=>{},deleteLocalPlan=()=>{},config=accountConfig,client=createAccountClient({...config,sessionStore:nativeStorageAvailable()?nativeAccountSession:webAccountSession()}),access=createAccessController({active:config.accessEnabled===true,isSignedIn:()=>!!client.user})}){
  let busy=false,pendingEmail='',notice='',lastIdentity=client.user?.id??null;

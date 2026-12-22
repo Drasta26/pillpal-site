@@ -195,3 +195,17 @@ body.large .as-needed .last-taken{font-size:19px}
 /* The hidden photo input was as wide as the page and made Medicines slide sideways on wider phones. */
 .photo-pick-btn{position:relative;overflow:hidden}
 .photo-pick-btn input.sr-only{width:1px!important;min-width:0!important;height:1px!important;min-height:0!important;padding:0!important;border:0!important;left:0;top:0}
+/* 22 Dec: set days, days on and off, backup file */
+.day-picks{border:0;padding:0;margin:0 0 14px;min-width:0}
+.day-picks legend{padding:0;margin-bottom:6px;font:inherit;font-weight:inherit;color:inherit}
+.day-picks>div{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.day-picks label{position:relative;display:block;margin:0}
+.day-picks input{position:absolute;opacity:0;inset:0;width:100%!important;height:100%!important;min-height:0!important;margin:0;cursor:pointer}
+.day-picks span{display:flex;align-items:center;justify-content:center;min-height:46px;border:1px solid #8aa9cf;border-radius:12px;background:#fff;color:var(--pp-ink);font-weight:600}
+.day-picks input:checked+span{background:var(--pp-brand);border-color:var(--pp-brand);color:#fff}
+.day-picks input:focus-visible+span{outline:3px solid var(--pp-brand);outline-offset:2px}
+.settings-links button span small{display:block;font-size:13px;font-weight:400;color:var(--pp-muted)}
+.backup-pick{position:relative;overflow:hidden;cursor:pointer}
+.backup-pick input{width:1px!important;height:1px!important;min-height:0!important;padding:0!important}
+.backup-pick:focus-within{outline:3px solid var(--pp-brand);outline-offset:3px}
+.backup-list{margin:0 0 14px;padding-left:20px;color:var(--pp-text)}
