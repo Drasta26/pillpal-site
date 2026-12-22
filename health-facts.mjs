@@ -1,4 +1,4 @@
-import {dayKey} from './model.mjs?v=40';
+import {dayKey} from './model.mjs?v=41';
 const wellbeing='https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/five-steps-to-mental-wellbeing/';
 export const facts=[
   ['Small walks count','A brisk 10-minute walk can benefit your health. Small steps count.','https://www.nhs.uk/live-well/exercise/walking-for-health/'],
@@ -16,5 +16,5 @@ export function factForDay(date=dayKey()){
 }
 export function healthFactCard(date=dayKey()){
   const [title,copy]=factForDay(date);
-  return `<section class="health-fact" aria-label="Daily health inspiration"><p class="fact-eyebrow">Interesting health facts</p><p class="fact-copy">${copy} <a href="#about" data-view="about" aria-label="Content licence for ${title}">Info</a></p></section>`;
+  return `<section class="health-fact" aria-label="Daily health inspiration"><p class="fact-eyebrow">Interesting health facts</p><p class="fact-copy">${copy} <a href="#about" data-view="about" aria-label="Info: content licence for ${title}">Info</a></p></section>`;
 }

@@ -1,7 +1,7 @@
 // Adherence helpers: supply estimate, weekly insight, milestones, daily tips,
 // calendar reminders and the "tell my pal" message. Pure functions, device-only.
-import { dayKey, shiftDay, doses, dueOn, cycleDay, ZONE } from "./model.mjs?v=40";
-import { londonInstant } from "./assist-model.mjs?v=40";
+import { dayKey, shiftDay, doses, dueOn, cycleDay, ZONE } from "./model.mjs?v=41";
+import { londonInstant } from "./assist-model.mjs?v=41";
 
 // Kept here (not imported) so a cached older model.mjs can never stop the app loading.
 export const daysApart = (a, b) =>

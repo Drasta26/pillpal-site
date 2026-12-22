@@ -1,8 +1,8 @@
 // "As needed" medicines: a record of when they were taken. Pure functions, device-only.
 // PillPal shows what was recorded. It never works out whether, or when, another dose is safe.
-import { dayKey, localTime, shiftDay, recordFor, setRecord } from './model.mjs?v=40';
-import { londonInstant } from './assist-model.mjs?v=40';
-import { family } from './adherence.mjs?v=40';
+import { dayKey, localTime, shiftDay, recordFor, setRecord } from './model.mjs?v=41';
+import { londonInstant } from './assist-model.mjs?v=41';
+import { family } from './adherence.mjs?v=41';
 
 export const RECENT_MINUTES = 30;
 const takenAt = (r) => Date.parse(r.takenAt || r.recordedAt);
