@@ -1,6 +1,7 @@
 // Adherence helpers: supply estimate, weekly insight, milestones, daily tips,
 // calendar reminders and the "tell my pal" message. Pure functions, device-only.
 import { dayKey, shiftDay, doses, ZONE } from "./model.mjs";
+import { londonInstant } from "./assist-model.mjs?v=3";
 
 // Kept here (not imported) so a cached older model.mjs can never stop the app loading.
 export const daysApart = (a, b) =>
@@ -105,7 +106,9 @@ export function lowSupply(state, today = dayKey()) {
   return active(state, today)
     .filter((m) => m.start <= today)
     .map((m) => ({ medicine: m, ...supplyLeft(state, m), plan: orderPlan(state, m, today) }))
-    .filter((x) => x.low || x.plan?.soon)
+    // Already ordered: stay quiet until the last two days.
+    .map((x) => ({ ...x, ordered: x.medicine.orderReminder?.status === "ordered" }))
+    .filter((x) => (x.ordered ? x.days <= 2 : x.low || x.plan?.soon))
     .sort((a, b) => a.days - b.days);
 }
 
@@ -194,6 +197,12 @@ export function weekInsight(state, today = dayKey(), nowTime = "23:59") {
   else if (planned < 4 && notTaken + blank === 0)
     tip = {
       text: "A good start. Keep ticking each medicine as you take it.",
+      action: "",
+      label: "",
+    };
+  else if (!taken && !notTaken)
+    tip = {
+      text: "No ticks yet this week. Today is a fresh start.",
       action: "",
       label: "",
     };
@@ -312,27 +321,33 @@ export function reminderSlots(state, today = dayKey()) {
   const slots = new Map();
   for (const m of active(state, today)) {
     if (!["daily", "weekly", "alternate"].includes(m.frequency)) continue;
-    const first = m.frequency === "alternate" ? (m.start > today ? m.start : today) : today;
+    const first = m.start > today ? m.start : today;
     const start = m.frequency === "alternate" && daysApart(m.anchor, first) % 2 ? shiftDay(first, 1) : first;
     for (const t of m.times) {
       if (!TIME.test(t)) continue;
       const key =
         m.frequency === "weekly" ? `weekly-${Number(m.weekday)}-${t}` : m.frequency === "alternate" ? `alternate${Math.abs(daysApart("2026-01-01", start) % 2)}-${t}` : `daily-${t}`;
+      const old = slots.get(key);
+      // Medicines that share a time share one alert: it starts with the first and ends with the last.
       slots.set(key, {
         key,
         time: t,
         frequency: m.frequency,
         weekday: Number(m.weekday),
-        start,
+        start: old && old.start < start ? old.start : start,
+        end: old && !old.end ? undefined : m.end && old && old.end > m.end ? old.end : m.end,
       });
     }
   }
   // A daily slot already covers a weekly or every-other-day one at the same time.
   for (const s of [...slots.values()])
-    if (s.frequency !== "daily" && slots.has(`daily-${s.time}`))
+    if (s.frequency !== "daily" && slots.has(`daily-${s.time}`) && !slots.get(`daily-${s.time}`).end)
       slots.delete(s.key);
   return [...slots.values()].sort((a, b) => a.time.localeCompare(b.time));
 }
+// A short course must not keep alerting after its last day.
+const until = (s) =>
+  s.end ? ";UNTIL=" + (londonInstant(s.end, s.time)?.toISOString() || s.end + "T23:59:59").replace(/[-:]/g, "").slice(0, 15) + "Z" : "";
 export function buildCalendar(state, today = dayKey(), stamp = new Date()) {
   const slots = reminderSlots(state, today);
   const dt = stamp.toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
@@ -364,7 +379,7 @@ export function buildCalendar(state, today = dayKey(), stamp = new Date()) {
     let start = s.start;
     if (s.frequency === "weekly")
       for (let i = 0; i < 7; i++) {
-        const d = shiftDay(today, i);
+        const d = shiftDay(s.start, i);
         if (new Date(d + "T12:00:00Z").getUTCDay() === s.weekday) {
           start = d;
           break;
@@ -377,11 +392,11 @@ export function buildCalendar(state, today = dayKey(), stamp = new Date()) {
       "DTSTAMP:" + dt,
       `DTSTART;TZID=${ZONE}:${start.replace(/-/g, "")}T${hhmm}00`,
       "DURATION:PT5M",
-      s.frequency === "weekly"
+      (s.frequency === "weekly"
         ? "RRULE:FREQ=WEEKLY;BYDAY=" + DAYS[s.weekday]
         : s.frequency === "alternate"
           ? "RRULE:FREQ=DAILY;INTERVAL=2"
-          : "RRULE:FREQ=DAILY",
+          : "RRULE:FREQ=DAILY") + until(s),
       "SUMMARY:PillPal: time for your medicines",
       "DESCRIPTION:Open PillPal and tick what you have taken.",
       "TRANSP:TRANSPARENT",

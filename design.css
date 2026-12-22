@@ -184,3 +184,14 @@ body.large .as-needed .last-taken{font-size:19px}
 .plan-notice{background:#eaf7f0!important;border:1px solid #bfe5cf!important;color:#0f5132!important;border-radius:12px!important;padding:12px 14px!important;font-size:15px!important;line-height:1.5}
 .plan-hint{color:#0f5132!important;font-weight:600;margin:-8px 0 8px!important;min-height:0}
 .plan-hint:empty{display:none}
+
+/* 22 Dec, five-patient test */
+.quiet-heading p.away-line{margin:6px 0 0!important;font-size:14px!important;font-weight:400!important;letter-spacing:0!important;line-height:1.4!important;color:var(--pp-muted)!important}
+.other-routine summary .due-chip{margin-left:6px}
+/* The message bar must never block the button underneath it. */
+#toast{pointer-events:none}
+.plan-hint.plan-why{color:#8a3b06!important}
+@media (max-width:360px){body.large #modal .check-entry .dose-answers{grid-template-columns:1fr!important;flex-direction:column}}
+/* The hidden photo input was as wide as the page and made Medicines slide sideways on wider phones. */
+.photo-pick-btn{position:relative;overflow:hidden}
+.photo-pick-btn input.sr-only{width:1px!important;min-width:0!important;height:1px!important;min-height:0!important;padding:0!important;border:0!important;left:0;top:0}
