@@ -1,5 +1,5 @@
-import {dayKey,localTime,shiftDay,doses,recordFor} from './model.mjs?v=42';
-import {orderItems} from './care-model.mjs?v=42';
+import {dayKey,localTime,shiftDay,doses,recordFor} from './model.mjs?v=43';
+import {orderItems} from './care-model.mjs?v=43';
 // Labels start with the pack size ("28 Metformin 500mg tablets"). It is not part of the name.
 const PACK=/^(\d{1,3})\s*x?\s+(?=[a-z])/i;
 // Directions often run over several lines ("...in the morning / and TWO at night"). Losing a line could hide a dose.

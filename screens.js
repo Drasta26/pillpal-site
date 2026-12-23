@@ -1,25 +1,59 @@
-// Fit task content into readable screens. Overflow is paginated, never clipped.
+// No page scrolls on a phone (owner, 22 Dec): a page that is too long is shown a part at a time, with Back and Next.
+// Nothing is moved or cut off. Parts that do not fit are only hidden until the person taps Next, and if one single
+// part is taller than the screen, that part can still be scrolled.
 const roots=new Set();let queued=false;
-const FLAT='.flow,.columns,.progress-layout,.list,.settings-short,.task-menu,.order-list,.check-list,.support-choices,.form-grid,.chat-prompts,.help-links,.chat-thread';
-function flatten(node){if(node.matches(FLAT))return [...node.children].flatMap(flatten);return [node]}
-function unpack(root){for(const p of [...root.querySelectorAll(':scope > .screen-page')])p.replaceWith(...p.childNodes);root.querySelector(':scope > .screen-controls')?.remove()}
-function pageRoot(root){if(!root?.isConnected)return;const previous=Number(root.dataset.screenPage||0),focused=document.activeElement;unpack(root);if(root.id==='main'&&document.body.classList.contains('home-view')){const page=document.createElement('div');page.className='screen-page';page.append(...root.children);root.append(page);return}if(!document.body.classList.contains('paged'))return; // v16: screens scroll; paging only if body.paged is set
-  if(root.matches('.single-page-editor'))return;if(root.querySelector(':scope > .history-view'))return;const single=root.querySelector(':scope > .single-page-editor');if(single){roots.add(single);unpack(single);return}let children=[...root.children].flatMap(flatten);root.replaceChildren(...children);const modal=!!root.closest('dialog');const form=root.querySelector(':scope > form:not(#chat-form)');if(form){roots.add(form);pageRoot(form);return}
- // Preserve dialog title separately. Forms themselves remain intact across pages.
- const head=root.querySelector(':scope > .modal-head');children=children.filter(n=>n!==head);
- if(!children.length)return;
- const viewport=window.visualViewport?.height||window.innerHeight;const bottom=modal?viewport-44:Math.min(viewport,document.querySelector('.topbar nav')?.getBoundingClientRect().top||viewport)-24;
- const start=head?head.getBoundingClientRect().bottom+10:root.getBoundingClientRect().top;
- let budget=Math.max(160,bottom-start-58);
- const probe=document.createElement('div');probe.className='screen-page';root.append(probe);probe.append(...children);if(!children.some(n=>n.hasAttribute('data-screen-break'))&&probe.getBoundingClientRect().height<=budget+48)budget+=48;probe.replaceWith(...children);
- const pages=[];let page=document.createElement('div');page.className='screen-page';root.append(page);pages.push(page);
- for(let i=0;i<children.length;i++){const child=children[i];if(child.hasAttribute('data-screen-break')&&page.children.length){page=document.createElement('div');page.className='screen-page';root.append(page);pages.push(page)}if(child.tagName==='DATALIST'||child.matches('input[type=hidden]')){root.append(child);continue}page.append(child);if(child.getBoundingClientRect().height>budget&&child.matches('pre,.bubble,p')&&!child.querySelector('a,button,input')&&child.textContent.length>320){const parts=child.textContent.match(/[\s\S]{1,320}/g).map(text=>{const n=document.createElement(child.tagName.toLowerCase());n.className=child.className;n.textContent=text;return n});child.remove();children.splice(i,1,...parts);i--;continue}if(child.getBoundingClientRect().height>budget&&child.matches('section,.quiet-routine,.moment-intro,.moment-complete,.reminder-option,.support-tip')&&child.children.length>1){const parts=[...child.children];child.remove();children.splice(i,1,...parts);i--;continue}if(page.getBoundingClientRect().height>budget&&page.children.length>1){page.removeChild(child);page=document.createElement('div');page.className='screen-page';root.append(page);pages.push(page);page.append(child)}}
- const show=(index,focus=false)=>{index=Math.max(0,Math.min(index,pages.length-1));root.dataset.screenPage=String(index);pages.forEach((p,i)=>p.hidden=i!==index);const c=root.querySelector(':scope > .screen-controls');if(c){c.querySelector('[data-screen-prev]').disabled=index===0;c.querySelector('[data-screen-next]').disabled=index===pages.length-1;c.querySelector('[data-screen-count]').textContent=`${index+1} of ${pages.length}`;}if(focus){pages[index].tabIndex=-1;pages[index].focus({preventScroll:true});root.closest('dialog')?.scrollTo(0,0);window.scrollTo(0,0)}};
- if(pages.length>1){const controls=document.createElement('div');controls.className='screen-controls';controls.innerHTML='<button type="button" data-screen-prev>Back</button><span data-screen-count aria-live="polite"></span><button type="button" data-screen-next>Next</button>';root.append(controls);controls.querySelector('[data-screen-prev]').onclick=()=>show(Number(root.dataset.screenPage)-1,true);controls.querySelector('[data-screen-next]').onclick=()=>{const current=pages[Number(root.dataset.screenPage)];if(root.tagName==='FORM'){const invalid=[...current.querySelectorAll('input,select,textarea')].find(el=>!el.disabled&&!el.checkValidity());if(invalid){invalid.reportValidity();return}}show(Number(root.dataset.screenPage)+1,true)}}
- root.oninvalid=e=>{const index=pages.findIndex(p=>p.contains(e.target));if(index>=0)show(index)};
- const focusPage=pages.findIndex(p=>p.contains(focused));show(focusPage>=0?focusPage:previous);
+// The parts of these boxes can be shown on different pages. Everything else stays whole.
+const SPLIT='.screen-page,.list,.history-view,.history-entries,.progress-layout,.task-menu,.settings-links,.settings-compact,.quiet-routine,details[open],.about-panel,.about-actions,.about-small,.flow,.check-list,.support-choices,.panel,.manage-edit,.manage-medicine-list,div.single-page-editor,.manage-add,.entry-choices';
+// Shown with every part of the box they belong to.
+const KEEP='summary,.quiet-routine-top,.routine-cue,.routine-summary,.modal-head,.page-heading,[data-pin],.quiet-routine.as-needed>h2,datalist,input[type=hidden],.modal-actions';
+const HEADING='h2,h3,.settings-group,.history-filters+p';
+const LONG_FORM='form:not(#chat-form)';
+const shown=n=>n.getClientRects().length>0;
+function parts(node){return [...node.children].flatMap(n=>n.matches(KEEP)&&!(n.matches('.page-heading')&&n.closest('dialog'))||n.classList.contains('screen-controls')?[]:n.matches(SPLIT)&&n.children.length>1?parts(n):shown(n)?[n]:[])}
+function boxes(root,units){const all=new Set();for(const u of units)for(let n=u.parentElement;n&&n!==root;n=n.parentElement)all.add(n);return [...all]}
+function clear(root){root.querySelectorAll('.off-page').forEach(n=>n.classList.remove('off-page'));root.querySelector(':scope > .screen-controls')?.remove();root.classList.remove('has-pages')}
+function display(units,groups,on){const set=new Set(on);for(const u of units)u.classList.toggle('off-page',!set.has(u));for(const g of groups)g.classList.toggle('off-page',!on.some(u=>g.contains(u)))}
+const pins=(root,off)=>root.querySelectorAll('[data-pin]').forEach(n=>n.classList.toggle('off-page',off));
+const waiting=units=>units.filter(u=>u.matches('.is-due .dose-line,details.other-routine[open] .dose-line')&&u.querySelector('.answer-yes')).length;
+function paginate(root,tight=0){root.classList.toggle('short-head',tight>0);root.classList.toggle('shorter-head',tight>1);
+ const focused=document.activeElement,wanted=Number(root.dataset.screenPage||0);clear(root);
+ const dialog=root.closest('dialog'),nav=document.querySelector('.topbar nav');
+ // On a wide screen the menu is at the top and pages work as on any website.
+ if(!nav||getComputedStyle(nav).position!=='fixed')return;
+ if(root.querySelector(LONG_FORM)||root.matches('form')||root.querySelector('.chat-thread'))return;
+ const units=parts(root);if(units.length<2)return;const groups=boxes(root,units);
+ const tooLong=()=>dialog?dialog.scrollHeight>dialog.clientHeight+1:document.documentElement.scrollHeight>window.innerHeight;
+ if(!tooLong())return;
+ root.classList.add('has-pages');
+ const bar=document.createElement('div');bar.className='screen-controls';bar.setAttribute('role','group');bar.setAttribute('aria-label','Pages');
+ bar.innerHTML='<button type="button" data-screen-prev><span aria-hidden="true">‹</span> Back</button><span data-screen-count role="status"></span><button type="button" data-screen-next>Next <span aria-hidden="true">›</span></button>';
+ root.append(bar);if(!dialog)bar.style.bottom=Math.max(0,window.innerHeight-nav.getBoundingClientRect().top)+'px';
+ const pages=[];let page=[];
+ for(const u of units){page.push(u);display(units,groups,page);
+  if(page.length>1&&tooLong()){page.pop();const next=[u];while(page.length>1&&page.at(-1).matches(HEADING))next.unshift(page.pop());pages.push(page);page=next}}
+ pages.push(page);
+ if(pages.length<2){clear(root);return}
+ // The first page of Today always shows a medicine. On a very small phone the person's reason makes room for it.
+ if(tight<2&&pages[0].length===1&&pages[0][0].matches('.quiet-heading')){paginate(root,tight+1);return}
+ // One tall part on its own page (an as-needed medicine on a small phone) gets the whole page.
+ const alone=pages.map(p=>{if(p.length>1)return false;display(units,groups,p);return tooLong()});
+ const show=(index,move)=>{index=Math.max(0,Math.min(index,pages.length-1));root.dataset.screenPage=String(index);display(units,groups,pages[index]);pins(root,alone[index]);
+  const prev=bar.querySelector('[data-screen-prev]'),next=bar.querySelector('[data-screen-next]');prev.disabled=index===0;next.disabled=index===pages.length-1;
+  const rest=pages.flatMap((p,i)=>i===index?[]:p),more=waiting(rest),low=rest.some(u=>u.matches('.supply-alert')),hint=more?`${more} more to tick`:low?'Running low':'';bar.querySelector('[data-screen-count]').innerHTML=`${index+1} of ${pages.length}${hint?`<small>${hint}</small>`:''}`;
+  if(move){(dialog||window).scrollTo(0,0);if(document.activeElement===document.body||document.activeElement?.disabled)(next.disabled?prev:next).focus({preventScroll:true})}};
+ bar.querySelector('[data-screen-prev]').onclick=()=>show(Number(root.dataset.screenPage)-1,true);
+ bar.querySelector('[data-screen-next]').onclick=()=>show(Number(root.dataset.screenPage)+1,true);
+ const at=focused&&focused!==root&&root.contains(focused)?pages.findIndex(p=>p.some(u=>u.contains(focused)||u.parentElement.contains(focused)&&u.parentElement.matches('details'))):-1;
+ show(at>=0?at:wanted);
 }
+function pageRoot(root){if(!root?.isConnected)return;
+ if(root.id==='main'&&document.body.classList.contains('home-view')&&!root.querySelector(':scope > .screen-page')){const page=document.createElement('div');page.className='screen-page';page.append(...root.children);root.append(page)}
+ paginate(root)}
 export function fitScreens(root){if(!root?.isConnected)return;roots.add(root);pageRoot(root)}
-export function initScreens(){window.visualViewport?.addEventListener('resize',()=>window.dispatchEvent(new Event('resize')));window.addEventListener('resize',()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;for(const root of roots){if(!root.isConnected){roots.delete(root);continue}pageRoot(root)}})});document.addEventListener('invalid',e=>{const page=e.target.closest('.screen-page');if(!page)return;const root=page.parentElement;const pages=[...root.children].filter(n=>n.classList.contains('screen-page'));const index=pages.indexOf(page);root.dataset.screenPage=String(index);pages.forEach((p,i)=>p.hidden=i!==index);const controls=root.querySelector(':scope > .screen-controls');if(controls){controls.querySelector('[data-screen-count]').textContent=`${index+1} of ${pages.length}`;controls.querySelector('[data-screen-prev]').disabled=index===0;controls.querySelector('[data-screen-next]').disabled=index===pages.length-1}},true);
- document.addEventListener('toggle',e=>{if(e.target.tagName==='DETAILS'){const root=e.target.closest('.screen-page')?.parentElement;if(root)fitScreens(root)}},true);
+function refit(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;
+ // The keyboard also changes the height. Leave the page alone while someone is typing.
+ if(document.activeElement?.matches?.('input:not([type=checkbox]),textarea,select'))return;
+ for(const root of roots){if(!root.isConnected){roots.delete(root);continue}pageRoot(root)}})}
+export function initScreens(){window.addEventListener('resize',refit);
+ document.addEventListener('toggle',e=>{if(e.target.tagName==='DETAILS'){const root=e.target.closest('#main,#modal-body');if(root)fitScreens(root)}},true);
 }

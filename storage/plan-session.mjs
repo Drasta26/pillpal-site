@@ -1,6 +1,6 @@
-import {openVault} from './vault.mjs?v=42';
-import {validState} from '../model.mjs?v=42';
-import {validOrderReminder} from '../care-model.mjs?v=42';
+import {openVault} from './vault.mjs?v=43';
+import {validState} from '../model.mjs?v=43';
+import {validOrderReminder} from '../care-model.mjs?v=43';
 const validate=state=>validState(state)&&state.medicines.every(m=>validOrderReminder(m.orderReminder));
 
 // The caller supplies an authenticated account ID, never an email typed into a local form.
