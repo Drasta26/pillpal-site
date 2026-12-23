@@ -1,4 +1,4 @@
-import {dayKey,shiftDay} from './model.mjs?v=43';
+import {dayKey,shiftDay} from './model.mjs?v=44';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const friendlyDate=key=>{try{return new Intl.DateTimeFormat('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(key+'T12:00:00Z'))}catch{return key}};
 export function greeting(now=new Date()){const hour=now.getHours();return 'Good '+(hour<12?'morning':hour<17?'afternoon':'evening')}

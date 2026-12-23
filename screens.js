@@ -29,7 +29,10 @@ function paginate(root,tight=0){root.classList.toggle('short-head',tight>0);root
  bar.innerHTML='<button type="button" data-screen-prev><span aria-hidden="true">‹</span> Back</button><span data-screen-count role="status"></span><button type="button" data-screen-next>Next <span aria-hidden="true">›</span></button>';
  root.append(bar);if(!dialog)bar.style.bottom=Math.max(0,window.innerHeight-nav.getBoundingClientRect().top)+'px';
  const pages=[];let page=[];
- for(const u of units){page.push(u);display(units,groups,page);
+ for(const u of units){
+  // A box marked data-own-page always starts a new page.
+  const own=u.closest('[data-own-page]');if(own&&page.length&&!own.contains(page.at(-1))){pages.push(page);page=[]}
+  page.push(u);display(units,groups,page);
   if(page.length>1&&tooLong()){page.pop();const next=[u];while(page.length>1&&page.at(-1).matches(HEADING))next.unshift(page.pop());pages.push(page);page=next}}
  pages.push(page);
  if(pages.length<2){clear(root);return}

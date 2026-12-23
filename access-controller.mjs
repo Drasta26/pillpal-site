@@ -1,4 +1,4 @@
-import {startGuestAccess,evaluateGuestAccess,acknowledgeGuestReminder} from './guest-access.mjs?v=43';
+import {startGuestAccess,evaluateGuestAccess,acknowledgeGuestReminder} from './guest-access.mjs?v=44';
 export const ACCESS_KEY='pillpal-guest-access-v1';
 // Stores timing only, never an email, token or medicine. Web Locks serialize tabs.
 export function createAccessController({active=false,storage=globalThis.localStorage,locks=globalThis.navigator?.locks,now=Date.now,isSignedIn=()=>false}={}){

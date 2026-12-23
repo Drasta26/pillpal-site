@@ -45,8 +45,6 @@ main p{color:var(--pp-text)}
 .my-reason{margin-top:10px}
 
 .welcome-card{padding:20px!important;margin:0 0 var(--pp-gap)!important;text-align:left}
-.welcome-card h2{font-size:20px!important;font-weight:700!important;margin:0 0 6px!important}
-.welcome-card p{font-size:16px!important;line-height:1.5!important;margin:0 0 16px!important;color:var(--pp-text)!important}
 
 .quiet-routine{padding:18px 20px!important;margin:0 0 var(--pp-gap)!important}
 .quiet-routine.is-due{border-color:#f2c9a5!important;box-shadow:0 0 0 3px var(--pp-due-bg)!important}
@@ -116,7 +114,7 @@ main p{color:var(--pp-text)}
 /* ---------- Larger text setting ---------- */
 body.large .quiet-heading h1,body.large .page-heading h1{font-size:34px!important}
 body.large .dose-line .medicine-copy h3{font-size:22px!important}
-body.large .dose-line .medicine-copy p,body.large .fact-copy,body.large .about-panel p,body.large .welcome-card p{font-size:19px!important}
+body.large .dose-line .medicine-copy p,body.large .fact-copy,body.large .about-panel p{font-size:19px!important}
 body.large .dose-answer{font-size:19px!important;min-height:58px!important}
 body.large .about-small p{font-size:16px!important}
 
@@ -291,8 +289,6 @@ html .off-page.off-page.off-page{display:none!important}
  /* Today, a little closer together so the first page holds more. */
  .quiet-heading{margin:0!important}
  .quiet-heading .my-reason{min-height:36px;margin-top:6px!important;padding:4px 12px!important}
- .welcome-card{padding:14px 18px 6px!important}
- .welcome-card p{margin-bottom:10px!important}
  .quiet-routine{padding:6px 18px 10px!important}
  .quiet-routine-top{margin-bottom:0!important}
  .dose-line{padding-top:8px!important}
@@ -350,3 +346,28 @@ html .off-page.off-page.off-page{display:none!important}
  .moment-intro .text-button{min-height:44px;margin:0!important}
 }
 body:has(#main.has-pages) #toast{bottom:calc(130px + env(safe-area-inset-bottom))!important}
+/* First visit: one blue box with the two ways to start. */
+html .welcome-card{display:flex;flex-direction:column;padding:6px!important;background:var(--pp-brand,#075ed3)!important;border-color:transparent!important}
+.welcome-card button{width:100%;margin:0;border:0;border-radius:12px;background:transparent;color:#fff;font:inherit;cursor:pointer}
+.welcome-card .welcome-add{min-height:54px;font-size:19px;font-weight:700}
+.welcome-card .welcome-backup{min-height:44px;font-size:16px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.welcome-card button:hover{background:#ffffff1f}
+.welcome-card button:focus-visible{outline:3px solid #fff;outline-offset:-4px}
+body.large .welcome-card .welcome-add{font-size:22px}
+body.large .welcome-card .welcome-backup{font-size:19px}
+/* About, third page: ways to support PillPal. */
+.about-support a.primary{display:flex;align-items:center;justify-content:center;box-sizing:border-box;text-decoration:none}
+.about-support .wide{width:100%;margin:0 0 10px!important}
+.about-support .about-fine{font-size:14px!important;line-height:1.5!important;color:var(--pp-muted)!important;margin:4px 0 0!important}
+body.large .about-support .about-fine{font-size:16px!important}
+/* Light blue background (owner, 23 Dec). It starts white at the top, so the two blues of the name stand out. */
+:root{--pp-bg:#dbe9fc;--pp-bar:#f3f8ff;--pp-bar-line:#c9dcf5}
+html{background:#dbe9fc}
+.app{background:linear-gradient(180deg,#fff 0,#fff 105px,#e3effe 260px,#d3e5fd 100%)}
+.topbar nav{background:var(--pp-bar)!important;border-top-color:var(--pp-bar-line)!important}
+#main>.screen-controls{background:var(--pp-bar);border-top-color:var(--pp-bar-line)}
+#main .chat-compose{background:transparent}
+#main .chat-prompts button{background:#fff;border-color:var(--pp-bar-line)}
+/* "Pal" is one step deeper than before, still clearly lighter than "Pill". */
+.pillpal-name .pal,.brand .pillpal-name .pal{color:#4794e6}
+.nav .pillpal-name .pal{color:#2f6fb5}

@@ -6,8 +6,6 @@
 
 /* Welcome card for the first visit */
 .welcome-card{margin:0 0 14px;padding:14px 16px;border:1px solid #bedaf0;border-radius:18px;background:linear-gradient(145deg,#eef7ff,#dceefa);color:var(--panel-ink,#163e6a)}
-.welcome-card h2{margin:0 0 4px;font-size:19px;line-height:1.25}
-.welcome-card p{margin:0 0 10px;font-size:15px;line-height:1.4}
 
 /* "Ready to tick" chip when a planned time has arrived */
 .due-chip{display:inline-block;margin-left:8px;padding:3px 10px;border-radius:999px;background:#fff2e5;color:#9a3412;border:1px solid #f1c7a3;font-size:12px;font-weight:700;letter-spacing:0;vertical-align:middle;white-space:nowrap}

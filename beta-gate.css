@@ -1,7 +1,7 @@
 /* Beta code screen (beta-gate.js). While it shows, the app underneath is hidden from everyone,
    screen readers included; nothing in the app or its saved medicines changes. */
 .beta-locked body>:not(#beta-gate){display:none!important}
-#beta-gate{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:16px;box-sizing:border-box;background:#f4f7fb}
+#beta-gate{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:16px;box-sizing:border-box;background:#dbe9fc}
 #beta-gate form{width:100%;max-width:340px;box-sizing:border-box;padding:24px 20px;border:1px solid #e1e8f2;border-radius:16px;background:#fff;text-align:center;display:grid;justify-items:center;gap:8px}
 #beta-gate img{border-radius:15px}
 #beta-gate h1{margin:0;letter-spacing:-.01em;font-size:1.5rem;color:#0e2a47}
