@@ -1,5 +1,5 @@
-import {prepareLocalRecognition} from './local-speech.mjs?v=42';
-import {extractLabelDraft,parseSpokenFrequency,parseSpokenTimes,scheduleFromDirections} from './assist-model.mjs?v=42';
+import {prepareLocalRecognition} from './local-speech.mjs?v=43';
+import {extractLabelDraft,parseSpokenFrequency,parseSpokenTimes,scheduleFromDirections} from './assist-model.mjs?v=43';
 let ui,recognition=null,ocrWorker=null,previewURL=null,generation=0,voiceStep=0,voiceAnswers=[],listening=false;
 const $=s=>document.querySelector(s);const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mic='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg>';

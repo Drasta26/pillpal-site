@@ -1,4 +1,4 @@
-import {dayKey} from './model.mjs?v=42';
+import {dayKey} from './model.mjs?v=43';
 const wellbeing='https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/five-steps-to-mental-wellbeing/';
 export const facts=[
   ['Small walks count','A brisk 10-minute walk can benefit your health. Small steps count.','https://www.nhs.uk/live-well/exercise/walking-for-health/'],

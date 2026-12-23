@@ -1,4 +1,4 @@
-import {envelopeValid} from './vault.mjs?v=42';
+import {envelopeValid} from './vault.mjs?v=43';
 // Browser ciphertext storage. This module never accepts keys or plaintext app state.
 export function createIndexedDBStore({indexedDB=globalThis.indexedDB,name='pillpal-vaults'}={}) {
   let database;

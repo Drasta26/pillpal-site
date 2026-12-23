@@ -1,4 +1,4 @@
-import {dayKey,shiftDay,doses} from './model.mjs?v=42';
+import {dayKey,shiftDay,doses} from './model.mjs?v=43';
 export const CUES=[['morning','When I start my morning'],['teeth','When I brush my teeth'],['evening','When I wind down'],['alarm','When my phone reminder sounds']];
 export function cueFor(state,time){const key=state.settings.routineCues?.[time];if(key==='none')return '';if(key)return CUES.find(c=>c[0]===key)?.[1]||'';return ''}
 export function setCue(state,time,key){if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)||!['none',...CUES.map(c=>c[0])].includes(key))throw Error('Choose a routine cue.');if(!doses(state).some(d=>d.time===time))throw Error('This routine is no longer in today’s plan.');state.settings.routineCues={...state.settings.routineCues,[time]:key}}
