@@ -22,7 +22,7 @@ function spread(root,tooLong,most){const page=root.querySelector(':scope>.screen
  // The last card keeps a small gap above the Back and Next bar.
  const full=()=>tooLong()||bar&&last&&last.getBoundingClientRect().bottom+window.scrollY>bar.getBoundingClientRect().top-10;
  let low=0,high=most;while(low<high){const mid=Math.ceil((low+high)/2);set(mid);if(full())high=mid-1;else low=mid}set(low)}
-function paginate(root,tight=0){root.classList.toggle('short-head',tight>0);root.classList.toggle('shorter-head',tight>1);
+function paginate(root,tight=0){root.classList.toggle('shorter-head',tight>0);
  const focused=document.activeElement,wanted=Number(root.dataset.screenPage||0);clear(root);
  const dialog=root.closest('dialog'),nav=document.querySelector('.topbar nav');
  // On a wide screen the menu is at the top and pages work as on any website.
@@ -43,8 +43,8 @@ function paginate(root,tight=0){root.classList.toggle('short-head',tight>0);root
   if(page.length>1&&tooLong()){page.pop();const next=[u];while(page.length>1&&page.at(-1).matches(HEADING))next.unshift(page.pop());pages.push(page);page=next}}
  pages.push(page);
  if(pages.length<2){clear(root);spread(root,tooLong,60);return}
- // The first page of Today always shows a medicine. On a very small phone the person's reason makes room for it.
- if(tight<2&&pages[0].length===1&&pages[0][0].matches('.quiet-heading')){paginate(root,tight+1);return}
+ // The first page of Today always shows a medicine. On a very small phone the date makes room for it.
+ if(!tight&&pages[0].length===1&&pages[0][0].matches('.quiet-heading')){paginate(root,1);return}
  // One tall part on its own page (an as-needed medicine on a small phone) gets the whole page.
  const alone=pages.map(p=>{if(p.length>1)return false;display(units,groups,p);return tooLong()});
  const show=(index,move)=>{index=Math.max(0,Math.min(index,pages.length-1));root.dataset.screenPage=String(index);display(units,groups,pages[index]);pins(root,alone[index]);
