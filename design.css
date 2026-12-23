@@ -371,3 +371,15 @@ html{background:#dbe9fc}
 /* "Pal" is one step deeper than before, still clearly lighter than "Pill". */
 .pillpal-name .pal,.brand .pillpal-name .pal{color:#4794e6}
 .nav .pillpal-name .pal{color:#2f6fb5}
+/* Today: --air (screens.js) shares the free height out between and inside the cards. */
+@media screen{
+ .home-view #main>.screen-page,.home-view #main>.screen-page:only-child{gap:calc(10px + var(--air,0px))!important;padding-bottom:calc(var(--air,0px)*.3)}
+ .home-view .quiet-heading{padding-top:calc(var(--air,0px)*.5)!important}
+ .home-view .welcome-card .welcome-add{min-height:calc(54px + var(--air,0px)*.7)}
+ .home-view .welcome-card .welcome-backup{min-height:calc(44px + var(--air,0px)*.5)}
+ .home-view #main>.screen-page>.quiet-routine{padding:calc(6px + var(--air,0px)*.5) 18px calc(10px + var(--air,0px)*.6)!important}
+ .home-view .quiet-routine:not(.as-needed) .dose-line{padding-top:calc(8px + var(--air,0px)*.5)!important}
+ .home-view .dose-line .medicine-copy{margin-bottom:calc(8px + var(--air,0px)*.4)}
+ body.home-view:not(.large) .dose-answer,body.home-view:not(.large) .dose-recorded{min-height:calc(44px + var(--air,0px)*.4)!important}
+ .home-view .for-you-link{min-height:calc(48px + var(--air,0px)*.8)}
+}

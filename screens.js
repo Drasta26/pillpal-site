@@ -11,10 +11,17 @@ const LONG_FORM='form:not(#chat-form)';
 const shown=n=>n.getClientRects().length>0;
 function parts(node){return [...node.children].flatMap(n=>n.matches(KEEP)&&!(n.matches('.page-heading')&&n.closest('dialog'))||n.classList.contains('screen-controls')?[]:n.matches(SPLIT)&&n.children.length>1?parts(n):shown(n)?[n]:[])}
 function boxes(root,units){const all=new Set();for(const u of units)for(let n=u.parentElement;n&&n!==root;n=n.parentElement)all.add(n);return [...all]}
-function clear(root){root.querySelectorAll('.off-page').forEach(n=>n.classList.remove('off-page'));root.querySelector(':scope > .screen-controls')?.remove();root.classList.remove('has-pages')}
+function clear(root){root.querySelectorAll('.off-page').forEach(n=>n.classList.remove('off-page'));root.querySelector(':scope > .screen-controls')?.remove();root.classList.remove('has-pages');root.querySelector(':scope>.screen-page')?.style.removeProperty('--air')}
 function display(units,groups,on){const set=new Set(on);for(const u of units)u.classList.toggle('off-page',!set.has(u));for(const g of groups)g.classList.toggle('off-page',!on.some(u=>g.contains(u)))}
 const pins=(root,off)=>root.querySelectorAll('[data-pin]').forEach(n=>n.classList.toggle('off-page',off));
 const waiting=units=>units.filter(u=>u.matches('.is-due .dose-line,details.other-routine[open] .dose-line')&&u.querySelector('.answer-yes')).length;
+// Today: free height is shared out between and inside the cards, so the page is not cramped at the top and empty below.
+// --air is the largest spacing that still fits. Later pages hold less, so they get less.
+function spread(root,tooLong,most){const page=root.querySelector(':scope>.screen-page');if(!page||!document.body.classList.contains('home-view'))return;
+ const set=n=>page.style.setProperty('--air',n+'px'),bar=root.querySelector(':scope>.screen-controls'),last=[...page.children].filter(shown).at(-1);
+ // The last card keeps a small gap above the Back and Next bar.
+ const full=()=>tooLong()||bar&&last&&last.getBoundingClientRect().bottom+window.scrollY>bar.getBoundingClientRect().top-10;
+ let low=0,high=most;while(low<high){const mid=Math.ceil((low+high)/2);set(mid);if(full())high=mid-1;else low=mid}set(low)}
 function paginate(root,tight=0){root.classList.toggle('short-head',tight>0);root.classList.toggle('shorter-head',tight>1);
  const focused=document.activeElement,wanted=Number(root.dataset.screenPage||0);clear(root);
  const dialog=root.closest('dialog'),nav=document.querySelector('.topbar nav');
@@ -23,7 +30,7 @@ function paginate(root,tight=0){root.classList.toggle('short-head',tight>0);root
  if(root.querySelector(LONG_FORM)||root.matches('form')||root.querySelector('.chat-thread'))return;
  const units=parts(root);if(units.length<2)return;const groups=boxes(root,units);
  const tooLong=()=>dialog?dialog.scrollHeight>dialog.clientHeight+1:document.documentElement.scrollHeight>window.innerHeight;
- if(!tooLong())return;
+ if(!tooLong()){spread(root,tooLong,28);return}
  root.classList.add('has-pages');
  const bar=document.createElement('div');bar.className='screen-controls';bar.setAttribute('role','group');bar.setAttribute('aria-label','Pages');
  bar.innerHTML='<button type="button" data-screen-prev><span aria-hidden="true">‹</span> Back</button><span data-screen-count role="status"></span><button type="button" data-screen-next>Next <span aria-hidden="true">›</span></button>';
@@ -35,7 +42,7 @@ function paginate(root,tight=0){root.classList.toggle('short-head',tight>0);root
   page.push(u);display(units,groups,page);
   if(page.length>1&&tooLong()){page.pop();const next=[u];while(page.length>1&&page.at(-1).matches(HEADING))next.unshift(page.pop());pages.push(page);page=next}}
  pages.push(page);
- if(pages.length<2){clear(root);return}
+ if(pages.length<2){clear(root);spread(root,tooLong,28);return}
  // The first page of Today always shows a medicine. On a very small phone the person's reason makes room for it.
  if(tight<2&&pages[0].length===1&&pages[0][0].matches('.quiet-heading')){paginate(root,tight+1);return}
  // One tall part on its own page (an as-needed medicine on a small phone) gets the whole page.
@@ -43,6 +50,7 @@ function paginate(root,tight=0){root.classList.toggle('short-head',tight>0);root
  const show=(index,move)=>{index=Math.max(0,Math.min(index,pages.length-1));root.dataset.screenPage=String(index);display(units,groups,pages[index]);pins(root,alone[index]);
   const prev=bar.querySelector('[data-screen-prev]'),next=bar.querySelector('[data-screen-next]');prev.disabled=index===0;next.disabled=index===pages.length-1;
   const rest=pages.flatMap((p,i)=>i===index?[]:p),more=waiting(rest),low=rest.some(u=>u.matches('.supply-alert')),hint=more?`${more} more to tick`:low?'Running low':'';bar.querySelector('[data-screen-count]').innerHTML=`${index+1} of ${pages.length}${hint?`<small>${hint}</small>`:''}`;
+  spread(root,tooLong,index?10:28);
   if(move){(dialog||window).scrollTo(0,0);if(document.activeElement===document.body||document.activeElement?.disabled)(next.disabled?prev:next).focus({preventScroll:true})}};
  bar.querySelector('[data-screen-prev]').onclick=()=>show(Number(root.dataset.screenPage)-1,true);
  bar.querySelector('[data-screen-next]').onclick=()=>show(Number(root.dataset.screenPage)+1,true);
