@@ -1,8 +1,8 @@
 // A backup file the person keeps. Made and opened on the device; PillPal never sends it anywhere.
 // With a password the file is encrypted. Without one, anybody who opens it can read it.
-import { validState, emptyState, dayKey } from './model.mjs?v=43';
-import { validOrderReminder } from './care-model.mjs?v=43';
-import { validStock } from './adherence.mjs?v=43';
+import { validState, emptyState, dayKey } from './model.mjs?v=44';
+import { validOrderReminder } from './care-model.mjs?v=44';
+import { validStock } from './adherence.mjs?v=44';
 
 export const MAX_BYTES = 12 * 1024 * 1024;
 const ITERATIONS = 600000;

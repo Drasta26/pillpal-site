@@ -1,5 +1,5 @@
-import {assistantReply,orderItems,setOrderReminder} from './care-model.mjs?v=43';
-import {dayKey} from './model.mjs?v=43';
+import {assistantReply,orderItems,setOrderReminder} from './care-model.mjs?v=44';
+import {dayKey} from './model.mjs?v=44';
 let ui,history=[];const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const greeting='Hello, I’m PillPal. Let’s make your medicine routine a little easier. How can I help?';
 export function resetChat(){history=[]}
